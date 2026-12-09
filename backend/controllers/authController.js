@@ -70,3 +70,24 @@ function buatAccessToken(user) {
     res.status(201).json({ message: 'Registrasi berhasil, silakan login' });
   }
   
+  // POST /auth/login
+  async function login(req, res) {
+    const body = req.body || {};
+    const email = String(body.email ?? '').trim().toLowerCase();
+    const password = String(body.password ?? '');
+  
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email dan password wajib diisi' });
+    }
+  
+    const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
+    const user = rows[0];
+  
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      return res.status(401).json({ message: 'Email atau password salah' });
+    }
+    // Akun NONAKTIF tidak dapat login (REQ-AUTH-02, NFR-SEC-04)
+    if (user.status_akun === 'NONAKTIF') {
+      return res.status(403).json({ message: 'Akun Anda dinonaktifkan, silakan hubungi Admin' });
+    }
+  
