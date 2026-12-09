@@ -144,3 +144,17 @@ function buatAccessToken(user) {
     res.json({ message: 'Access token diperbarui', access_token: buatAccessToken(user) });
   }
   
+  // POST /auth/logout (REQ-AUTH-06)
+  async function logout(req, res) {
+    const refresh_token = (req.body || {}).refresh_token;
+  
+    if (refresh_token) {
+      await db.query('DELETE FROM refresh_token WHERE token = ? AND id_user = ?', [refresh_token, req.user.id_user]);
+    } else {
+      await db.query('DELETE FROM refresh_token WHERE id_user = ?', [req.user.id_user]);
+    }
+  
+    res.json({ message: 'Logout berhasil' });
+  }
+  
+  module.exports = { register, login, refresh, logout, validasiDataAkun };
