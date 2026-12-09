@@ -20,3 +20,16 @@ CREATE TABLE users (
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- 2. refresh_token
+-- ---------------------------------------------------------
+CREATE TABLE refresh_token (
+  id_token    INT AUTO_INCREMENT PRIMARY KEY,
+  id_user     INT NOT NULL,
+  token       VARCHAR(512) NOT NULL UNIQUE,
+  expires_at  DATETIME NOT NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_token_user FOREIGN KEY (id_user)
+    REFERENCES users(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
