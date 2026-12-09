@@ -27,3 +27,20 @@ function buatAccessToken(user) {
     );
   }
   
+  // Refresh token berlaku 7 hari dan disimpan di tabel refresh_token (REQ-AUTH-03)
+  async function buatRefreshToken(user) {
+    const hari = Number(process.env.REFRESH_TOKEN_EXPIRES_DAYS);
+    const token = jwt.sign(
+      { id_user: user.id_user },
+      process.env.JWT_REFRESH_SECRET,
+      { expiresIn: `${hari}d`, jwtid: crypto.randomUUID() }
+    );
+    const expiresAt = new Date(Date.now() + hari * 24 * 60 * 60 * 1000);
+  
+    await db.query(
+      'INSERT INTO refresh_token (id_user, token, expires_at) VALUES (?, ?, ?)',
+      [user.id_user, token, expiresAt]
+    );
+    return token;
+  }
+  
