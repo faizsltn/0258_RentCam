@@ -65,3 +65,25 @@ CREATE TABLE produk_alat (
   CONSTRAINT fk_produk_kategori FOREIGN KEY (id_kategori)
     REFERENCES kategori_alat(id_kategori) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- 5. transaksi_sewa
+-- ---------------------------------------------------------
+CREATE TABLE transaksi_sewa (
+  id_transaksi       INT AUTO_INCREMENT PRIMARY KEY,
+  kode_booking       VARCHAR(20) NOT NULL UNIQUE,
+  id_user            INT NOT NULL,
+  tanggal_mulai      DATE NOT NULL,
+  durasi_hari        INT NOT NULL,
+  total_harga        INT NOT NULL,
+  metode_pembayaran  ENUM('TRANSFER','BAYAR_DI_TEMPAT') NOT NULL,
+  bukti_bayar_url    VARCHAR(255) NULL,
+  status_transaksi   ENUM('MENUNGGU_PEMBAYARAN','MENUNGGU_VERIFIKASI',
+                          'SIAP_DIAMBIL','SEDANG_DISEWA','SELESAI')
+                     NOT NULL DEFAULT 'MENUNGGU_PEMBAYARAN',
+  created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_durasi CHECK (durasi_hari >= 1),
+  CONSTRAINT fk_transaksi_user FOREIGN KEY (id_user)
+    REFERENCES users(id_user) ON DELETE RESTRICT
+) ENGINE=InnoDB;
