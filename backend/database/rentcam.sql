@@ -142,3 +142,11 @@ INSERT INTO kategori_alat (nama_kategori, deskripsi) VALUES
 ('Lighting',          'Lampu studio dan lampu video'),
 ('Audio',             'Mikrofon dan perekam suara'),
 ('Gimbal',            'Stabilizer untuk kamera dan smartphone');
+
+INSERT INTO produk_alat (id_kategori, nama_alat, merek, spesifikasi, kelengkapan, harga_per_hari, stok) VALUES
+(1, 'Sony A7 III',           'Sony',  'Full frame 24MP, video 4K',   'Body, 2 baterai, charger, strap, tas', 250000, 3),
+(1, 'Canon EOS M50 Mark II', 'Canon', 'APS-C 24MP, video 4K',        'Body, lensa kit 15-45mm, baterai, charger', 120000, 4),
+(2, 'Sony FE 50mm f/1.8',    'Sony',  'Prime 50mm, mount E',         'Lensa, tutup depan & belakang', 60000, 2),
+(3, 'Godox SL60W',           'Godox', 'LED 60W, 5600K',              'Lampu, reflector, adaptor', 75000, 2),
+(4, 'Rode Wireless GO II',   'Rode',  'Clip-on wireless 2 channel',  '2 TX, 1 RX, kabel, pouch', 80000, 2),
+(5, 'DJI RS 3 Mini',         'DJI',   'Gimbal 3-axis, payload 2kg',  'Gimbal, tripod mini, kabel, tas', 100000, 1);
