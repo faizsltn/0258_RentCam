@@ -22,3 +22,11 @@ app.get('/', (req, res) => {
     res.status(404).json({ message: 'Endpoint tidak ditemukan' });
   });
   
+  // Penanganan galat umum, format {"message": "..."} (SRS 4.4)
+  app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(err.status || 500).json({ message: err.message || 'Terjadi kesalahan pada server' });
+  });
+  
+  const PORT = process.env.PORT || 3000;
+  
