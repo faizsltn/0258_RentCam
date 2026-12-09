@@ -55,3 +55,18 @@ function buatAccessToken(user) {
       password: String(body.password ?? '')
     };
   
+    const pesan = validasiDataAkun(data);
+    if (pesan) return res.status(400).json({ message: pesan });
+  
+    const [ada] = await db.query('SELECT id_user FROM users WHERE email = ?', [data.email]);
+    if (ada.length > 0) return res.status(409).json({ message: 'Email sudah digunakan' });
+  
+    const hash = await bcrypt.hash(data.password, 10);
+    await db.query(
+      'INSERT INTO users (nama_lengkap, email, password_hash, no_telepon, alamat) VALUES (?, ?, ?, ?, ?)',
+      [data.nama_lengkap, data.email, hash, data.no_telepon, data.alamat || null]
+    );
+  
+    res.status(201).json({ message: 'Registrasi berhasil, silakan login' });
+  }
+  
