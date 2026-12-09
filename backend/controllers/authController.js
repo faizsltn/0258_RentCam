@@ -91,3 +91,22 @@ function buatAccessToken(user) {
       return res.status(403).json({ message: 'Akun Anda dinonaktifkan, silakan hubungi Admin' });
     }
   
+    const access_token = buatAccessToken(user);
+    const refresh_token = await buatRefreshToken(user);
+  
+    // password_hash tidak pernah dikirim (NFR-SEC-02)
+    res.json({
+      message: 'Login berhasil',
+      access_token,
+      refresh_token,
+      user: {
+        id_user: user.id_user,
+        nama_lengkap: user.nama_lengkap,
+        email: user.email,
+        no_telepon: user.no_telepon,
+        alamat: user.alamat,
+        role: user.role
+      }
+    });
+  }
+  
