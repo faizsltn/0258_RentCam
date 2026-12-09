@@ -33,3 +33,14 @@ CREATE TABLE refresh_token (
   CONSTRAINT fk_token_user FOREIGN KEY (id_user)
     REFERENCES users(id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- 3. kategori_alat
+-- ---------------------------------------------------------
+CREATE TABLE kategori_alat (
+  id_kategori    INT AUTO_INCREMENT PRIMARY KEY,
+  nama_kategori  VARCHAR(50)  NOT NULL UNIQUE,
+  deskripsi      VARCHAR(255) NOT NULL,
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
