@@ -18,7 +18,7 @@ Proyek Akhir Pengembangan Aplikasi Mobile - Semester 5 – Teknologi Informasi U
 ## Status Fitur
 | Fitur | Backend | Android |
 |---|---|---|
-| Autentikasi & Otorisasi (JWT) | ⬜ | ⬜ |
+| Autentikasi & Otorisasi (JWT) | ✅ | ⬜ |
 | Dashboard Admin | ⬜ | ⬜ |
 | Manajemen Kategori Alat (CRUDS) | ⬜ | ⬜ |
 | Manajemen Produk Alat (CRUDS) | ⬜ | ⬜ |
@@ -28,3 +28,4 @@ Proyek Akhir Pengembangan Aplikasi Mobile - Semester 5 – Teknologi Informasi U
 
 ## Log Progres
 - **Minggu 1 (Des 2026):** Inisialisasi repositori, struktur proyek, dan skema database MySQL sesuai SRS.
+- **Minggu 1 (Des 2026):** Setup backend Express, koneksi MySQL, dan endpoint autentikasi (register, login, refresh token, logout) dengan JWT.
