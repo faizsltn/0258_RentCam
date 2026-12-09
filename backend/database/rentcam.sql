@@ -44,3 +44,24 @@ CREATE TABLE kategori_alat (
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- 4. produk_alat
+-- ---------------------------------------------------------
+CREATE TABLE produk_alat (
+  id_produk       INT AUTO_INCREMENT PRIMARY KEY,
+  id_kategori     INT NOT NULL,
+  nama_alat       VARCHAR(100) NOT NULL,
+  merek           VARCHAR(50)  NOT NULL,
+  spesifikasi     TEXT NULL,
+  kelengkapan     TEXT NULL,
+  harga_per_hari  INT NOT NULL,
+  stok            INT NOT NULL DEFAULT 0,
+  gambar_url      VARCHAR(255) NULL,
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_harga CHECK (harga_per_hari > 0),
+  CONSTRAINT chk_stok  CHECK (stok >= 0),
+  CONSTRAINT fk_produk_kategori FOREIGN KEY (id_kategori)
+    REFERENCES kategori_alat(id_kategori) ON DELETE RESTRICT
+) ENGINE=InnoDB;
