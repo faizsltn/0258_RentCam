@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const db = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -17,6 +18,9 @@ app.get('/', (req, res) => {
     res.json({ message: 'RentCam API berjalan' });
   });
   
+  // Routes
+  app.use('/auth', authRoutes);
+  
   // Endpoint tidak ditemukan
   app.use((req, res) => {
     res.status(404).json({ message: 'Endpoint tidak ditemukan' });
@@ -25,7 +29,9 @@ app.get('/', (req, res) => {
   // Penanganan galat umum, format {"message": "..."} (SRS 4.4)
   app.use((err, req, res, next) => {
     console.error(err);
-    res.status(err.status || 500).json({ message: err.message || 'Terjadi kesalahan pada server' });
+    const status = err.status || 500;
+    const message = status === 500 ? 'Terjadi kesalahan pada server' : err.message;
+    res.status(status).json({ message });
   });
   
   const PORT = process.env.PORT || 3000;
