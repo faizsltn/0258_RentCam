@@ -30,3 +30,12 @@ app.get('/', (req, res) => {
   
   const PORT = process.env.PORT || 3000;
   
+  app.listen(PORT, async () => {
+    console.log(`Server RentCam berjalan di http://localhost:${PORT}`);
+    try {
+      await db.query('SELECT 1');
+      console.log(`Terhubung ke database ${process.env.DB_NAME}`);
+    } catch (err) {
+      console.error('Gagal terhubung ke database:', err.message);
+    }
+  });
