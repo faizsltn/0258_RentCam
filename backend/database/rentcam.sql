@@ -87,3 +87,21 @@ CREATE TABLE transaksi_sewa (
   CONSTRAINT fk_transaksi_user FOREIGN KEY (id_user)
     REFERENCES users(id_user) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- 6. detail_sewa
+-- ---------------------------------------------------------
+CREATE TABLE detail_sewa (
+  id_detail       INT AUTO_INCREMENT PRIMARY KEY,
+  id_transaksi    INT NOT NULL,
+  id_produk       INT NULL,
+  nama_alat       VARCHAR(100) NOT NULL,
+  jumlah_unit     INT NOT NULL,
+  harga_per_hari  INT NOT NULL,
+  subtotal        INT NOT NULL,
+  CONSTRAINT chk_jumlah CHECK (jumlah_unit >= 1),
+  CONSTRAINT fk_detail_transaksi FOREIGN KEY (id_transaksi)
+    REFERENCES transaksi_sewa(id_transaksi) ON DELETE CASCADE,
+  CONSTRAINT fk_detail_produk FOREIGN KEY (id_produk)
+    REFERENCES produk_alat(id_produk) ON DELETE SET NULL
+) ENGINE=InnoDB;
