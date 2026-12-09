@@ -127,3 +127,11 @@ CREATE TABLE ulasan_alat (
   CONSTRAINT fk_ulasan_produk FOREIGN KEY (id_produk)
     REFERENCES produk_alat(id_produk) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- =========================================================
+-- DATA AWAL (untuk testing)
+-- Password kedua akun: admin123
+-- =========================================================
+INSERT INTO users (nama_lengkap, email, password_hash, no_telepon, alamat, role) VALUES
+('Admin RentCam',  'admin@rentcam.com',   '$2b$10$gGJAt8.KbHXe3vg5sUr4leKlvolhigQlphudLBOUBHTBrEBXyUsqi', '081200000001', 'Toko RentCam, Yogyakarta', 'ADMIN'),
+('Faiz Penyewa', 'faizpenyewa@rentcam.com', '$2b$10$gGJAt8.KbHXe3vg5sUr4leKlvolhigQlphudLBOUBHTBrEBXyUsqi', '083136925814', 'Bantul, Yogyakarta', 'PENYEWA');
