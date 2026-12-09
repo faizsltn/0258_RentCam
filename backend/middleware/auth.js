@@ -18,3 +18,14 @@ function verifikasiToken(req, res, next) {
     }
   }
   
+  // Membatasi akses berdasarkan role (REQ-AUTH-05, NFR-SEC-03)
+  function izinkanRole(...roles) {
+    return (req, res, next) => {
+      if (!roles.includes(req.user.role)) {
+        return res.status(403).json({ message: 'Anda tidak memiliki akses ke fitur ini' });
+      }
+      next();
+    };
+  }
+  
+  module.exports = { verifikasiToken, izinkanRole };
