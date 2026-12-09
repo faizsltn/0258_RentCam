@@ -44,3 +44,14 @@ function buatAccessToken(user) {
     return token;
   }
   
+  // POST /auth/register
+  async function register(req, res) {
+    const body = req.body || {};
+    const data = {
+      nama_lengkap: String(body.nama_lengkap ?? '').trim(),
+      email: String(body.email ?? '').trim().toLowerCase(),
+      no_telepon: String(body.no_telepon ?? '').trim(),
+      alamat: String(body.alamat ?? '').trim(),
+      password: String(body.password ?? '')
+    };
+  
