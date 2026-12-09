@@ -105,3 +105,25 @@ CREATE TABLE detail_sewa (
   CONSTRAINT fk_detail_produk FOREIGN KEY (id_produk)
     REFERENCES produk_alat(id_produk) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- 7. ulasan_alat
+-- ---------------------------------------------------------
+CREATE TABLE ulasan_alat (
+  id_ulasan     INT AUTO_INCREMENT PRIMARY KEY,
+  id_transaksi  INT NOT NULL,
+  id_user       INT NOT NULL,
+  id_produk     INT NOT NULL,
+  rating        TINYINT NOT NULL,
+  komentar      VARCHAR(500) NULL,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT chk_rating CHECK (rating BETWEEN 1 AND 5),
+  CONSTRAINT uq_ulasan UNIQUE (id_transaksi, id_produk),
+  CONSTRAINT fk_ulasan_transaksi FOREIGN KEY (id_transaksi)
+    REFERENCES transaksi_sewa(id_transaksi) ON DELETE CASCADE,
+  CONSTRAINT fk_ulasan_user FOREIGN KEY (id_user)
+    REFERENCES users(id_user) ON DELETE CASCADE,
+  CONSTRAINT fk_ulasan_produk FOREIGN KEY (id_produk)
+    REFERENCES produk_alat(id_produk) ON DELETE CASCADE
+) ENGINE=InnoDB;
