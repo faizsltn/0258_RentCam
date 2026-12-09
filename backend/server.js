@@ -8,3 +8,6 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// Folder file bukti transfer (SRS 4.4)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
