@@ -110,3 +110,37 @@ function buatAccessToken(user) {
     });
   }
   
+  // POST /auth/refresh
+  async function refresh(req, res) {
+    const refresh_token = (req.body || {}).refresh_token;
+    if (!refresh_token) {
+      return res.status(401).json({ message: 'Refresh token tidak ditemukan' });
+    }
+  
+    try {
+      jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET);
+    } catch (err) {
+      await db.query('DELETE FROM refresh_token WHERE token = ?', [refresh_token]);
+      return res.status(401).json({ message: 'Refresh token tidak valid atau kedaluwarsa' });
+    }
+  
+    const [rows] = await db.query(
+      `SELECT u.id_user, u.role, u.status_akun
+       FROM refresh_token rt
+       JOIN users u ON u.id_user = rt.id_user
+       WHERE rt.token = ? AND rt.expires_at > NOW()`,
+      [refresh_token]
+    );
+    const user = rows[0];
+  
+    if (!user) {
+      return res.status(401).json({ message: 'Refresh token tidak valid atau kedaluwarsa' });
+    }
+    if (user.status_akun === 'NONAKTIF') {
+      await db.query('DELETE FROM refresh_token WHERE id_user = ?', [user.id_user]);
+      return res.status(401).json({ message: 'Akun Anda dinonaktifkan, silakan hubungi Admin' });
+    }
+  
+    res.json({ message: 'Access token diperbarui', access_token: buatAccessToken(user) });
+  }
+  
