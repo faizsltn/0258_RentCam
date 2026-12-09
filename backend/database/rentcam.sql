@@ -135,3 +135,10 @@ CREATE TABLE ulasan_alat (
 INSERT INTO users (nama_lengkap, email, password_hash, no_telepon, alamat, role) VALUES
 ('Admin RentCam',  'admin@rentcam.com',   '$2b$10$gGJAt8.KbHXe3vg5sUr4leKlvolhigQlphudLBOUBHTBrEBXyUsqi', '081200000001', 'Toko RentCam, Yogyakarta', 'ADMIN'),
 ('Faiz Penyewa', 'faizpenyewa@rentcam.com', '$2b$10$gGJAt8.KbHXe3vg5sUr4leKlvolhigQlphudLBOUBHTBrEBXyUsqi', '083136925814', 'Bantul, Yogyakarta', 'PENYEWA');
+
+INSERT INTO kategori_alat (nama_kategori, deskripsi) VALUES
+('Kamera Mirrorless', 'Kamera mirrorless full frame dan APS-C'),
+('Lensa',             'Lensa untuk berbagai mount kamera'),
+('Lighting',          'Lampu studio dan lampu video'),
+('Audio',             'Mikrofon dan perekam suara'),
+('Gimbal',            'Stabilizer untuk kamera dan smartphone');
