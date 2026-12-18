@@ -54,7 +54,8 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
     // Penyimpanan token
     implementation(libs.androidx.datastore.preferences)
-
+    // Memuat gambar
+    implementation(libs.coil.compose)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
