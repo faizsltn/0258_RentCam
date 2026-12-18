@@ -57,3 +57,7 @@ Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https:/
 
 ### Minggu 3 (19 Desember 2026)
 - **Inisialisasi Proyek Android** (`17b018c`): Pembuatan proyek Kotlin dan Jetpack Compose dengan package `com.faizsltn.rentcam`, minimum SDK 26, dan target SDK 37 sesuai SRS.
+- **Dependensi Library** (`f98b3d7`, `b0f0f34`, `5922c17`, `c35b54a`, `864a00c`, `fbfce3a`, `bfb1bc8`): Navigation Compose, Lifecycle ViewModel, Retrofit dengan Gson dan OkHttp, DataStore Preferences, serta Coil.
+- **Konfigurasi Manifest** (`71fbae6`, `0e6419c`): Izin akses internet dan koneksi HTTP ke backend lokal.
+- **Konfigurasi Android Studio** (`9e46749`, `c6be1df`, `6b33922`): Pengaturan VCS dan tampilan IDE.
+- **Dokumentasi** (`e4c8e2d`): README repositori mobile.
