@@ -39,3 +39,8 @@ data class LoginResponse(
     @SerializedName("refresh_token") val refreshToken: String,
     val user: User
 )
+
+// Respons POST /auth/refresh
+data class RefreshResponse(
+    @SerializedName("access_token") val accessToken: String
+)
