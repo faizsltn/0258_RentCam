@@ -14,3 +14,8 @@ interface AuthRepository {
     suspend fun register(data: RegisterRequest): Result<String>
     suspend fun logout()
 }
+
+class JaringanAuthRepository(
+    private val api: ApiService,
+    private val session: SessionManager
+) : AuthRepository {
