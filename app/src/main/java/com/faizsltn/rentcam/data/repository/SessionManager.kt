@@ -38,3 +38,18 @@ class SessionManager(private val context: Context) {
             it[ROLE] = login.user.role
         }
     }
+
+    // Dipanggil setelah access token diperbarui dengan refresh token
+    suspend fun perbaruiAccessToken(token: String) {
+        context.dataStore.edit { it[ACCESS_TOKEN] = token }
+    }
+
+    suspend fun ambilAccessToken(): String? = accessToken.first()
+
+    suspend fun ambilRefreshToken(): String? = refreshToken.first()
+
+    // Dipanggil saat logout atau refresh token tidak berlaku lagi
+    suspend fun hapusSesi() {
+        context.dataStore.edit { it.clear() }
+    }
+}
