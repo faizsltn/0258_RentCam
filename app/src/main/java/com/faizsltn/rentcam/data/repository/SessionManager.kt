@@ -1,0 +1,24 @@
+package com.faizsltn.rentcam.data.repository
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.faizsltn.rentcam.data.model.LoginResponse
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.dataStore by preferencesDataStore(name = "rentcam_session")
+
+// Menyimpan token dan role pengguna di DataStore (REQ-AUTH-03)
+class SessionManager(private val context: Context) {
+
+    companion object {
+        private val ACCESS_TOKEN = stringPreferencesKey("access_token")
+        private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        private val ID_USER = intPreferencesKey("id_user")
+        private val NAMA_LENGKAP = stringPreferencesKey("nama_lengkap")
+        private val ROLE = stringPreferencesKey("role")
+    }
