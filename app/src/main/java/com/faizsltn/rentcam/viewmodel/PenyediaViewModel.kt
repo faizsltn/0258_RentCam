@@ -8,3 +8,17 @@ import com.faizsltn.rentcam.data.repository.AplikasiRentCam
 
 fun CreationExtras.aplikasiRentCam(): AplikasiRentCam =
     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as AplikasiRentCam
+
+object PenyediaViewModel {
+    val Factory = viewModelFactory {
+        initializer {
+            SesiViewModel(
+                aplikasiRentCam().container.sessionManager,
+                aplikasiRentCam().container.authRepository
+            )
+        }
+        initializer {
+            LoginViewModel(aplikasiRentCam().container.authRepository)
+        }
+    }
+}
