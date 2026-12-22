@@ -22,3 +22,8 @@ class SessionManager(private val context: Context) {
         private val NAMA_LENGKAP = stringPreferencesKey("nama_lengkap")
         private val ROLE = stringPreferencesKey("role")
     }
+
+    val accessToken: Flow<String?> = context.dataStore.data.map { it[ACCESS_TOKEN] }
+    val refreshToken: Flow<String?> = context.dataStore.data.map { it[REFRESH_TOKEN] }
+    val role: Flow<String?> = context.dataStore.data.map { it[ROLE] }
+    val namaLengkap: Flow<String?> = context.dataStore.data.map { it[NAMA_LENGKAP] }
