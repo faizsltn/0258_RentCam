@@ -56,6 +56,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     // Memuat gambar
     implementation(libs.coil.compose)
+    // Ikon Material
+    implementation(libs.androidx.compose.material.icons.extended)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
