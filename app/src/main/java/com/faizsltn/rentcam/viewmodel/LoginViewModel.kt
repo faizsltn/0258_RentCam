@@ -35,3 +35,16 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
     fun pesanGalatDitampilkan() {
         _uiState.update { it.copy(pesanGalat = null) }
     }
+
+    // Validasi inline sebelum memanggil API
+    private fun validasiInput(): Boolean {
+        val state = _uiState.value
+        val errorEmail = when {
+            state.email.isBlank() -> "Email wajib diisi"
+            !Patterns.EMAIL_ADDRESS.matcher(state.email.trim()).matches() -> "Format email tidak valid"
+            else -> null
+        }
+        val errorPassword = if (state.password.isBlank()) "Password wajib diisi" else null
+        _uiState.update { it.copy(errorEmail = errorEmail, errorPassword = errorPassword) }
+        return errorEmail == null && errorPassword == null
+    }
