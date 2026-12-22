@@ -27,3 +27,14 @@ class SessionManager(private val context: Context) {
     val refreshToken: Flow<String?> = context.dataStore.data.map { it[REFRESH_TOKEN] }
     val role: Flow<String?> = context.dataStore.data.map { it[ROLE] }
     val namaLengkap: Flow<String?> = context.dataStore.data.map { it[NAMA_LENGKAP] }
+
+    // Dipanggil setelah login berhasil
+    suspend fun simpanSesi(login: LoginResponse) {
+        context.dataStore.edit {
+            it[ACCESS_TOKEN] = login.accessToken
+            it[REFRESH_TOKEN] = login.refreshToken
+            it[ID_USER] = login.user.idUser
+            it[NAMA_LENGKAP] = login.user.namaLengkap
+            it[ROLE] = login.user.role
+        }
+    }
