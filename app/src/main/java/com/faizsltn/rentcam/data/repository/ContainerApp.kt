@@ -9,3 +9,16 @@ interface ContainerApp {
     val sessionManager: SessionManager
     val authRepository: AuthRepository
 }
+
+class DefaultContainerApp(context: Context) : ContainerApp {
+
+    override val sessionManager: SessionManager by lazy { SessionManager(context) }
+
+    private val retrofitService: ApiService by lazy {
+        RetrofitClient.buatApiService(sessionManager)
+    }
+
+    override val authRepository: AuthRepository by lazy {
+        JaringanAuthRepository(retrofitService, sessionManager)
+    }
+}
