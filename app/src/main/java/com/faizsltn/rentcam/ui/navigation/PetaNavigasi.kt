@@ -55,3 +55,25 @@ private val menuAdmin = listOf(
     MenuNavigasi(DestinasiPengguna, Icons.Filled.Group),
     MenuNavigasi(DestinasiProfil, Icons.Filled.Person)
 )
+
+@Composable
+fun RentCamApp(
+    sesiViewModel: SesiViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val statusSesi by sesiViewModel.statusSesi.collectAsStateWithLifecycle()
+
+    when (val status = statusSesi) {
+        StatusSesi.Memuat -> Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) { CircularProgressIndicator() }
+
+        StatusSesi.BelumLogin -> HostNavigasiAuth()
+
+        is StatusSesi.SudahLogin -> HostNavigasiUtama(
+            role = status.role,
+            namaLengkap = status.namaLengkap,
+            onLogout = sesiViewModel::logout
+        )
+    }
+}
