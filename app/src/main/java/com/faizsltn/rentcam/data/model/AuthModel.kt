@@ -21,3 +21,13 @@ data class RegisterRequest(
 data class RefreshTokenRequest(
     @SerializedName("refresh_token") val refreshToken: String
 )
+
+// Data pengguna yang dikirim backend
+data class User(
+    @SerializedName("id_user") val idUser: Int,
+    @SerializedName("nama_lengkap") val namaLengkap: String,
+    val email: String,
+    @SerializedName("no_telepon") val noTelepon: String?,
+    val alamat: String?,
+    val role: String
+)
