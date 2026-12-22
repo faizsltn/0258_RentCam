@@ -22,3 +22,12 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         JaringanAuthRepository(retrofitService, sessionManager)
     }
 }
+
+class AplikasiRentCam : Application() {
+    lateinit var container: ContainerApp
+
+    override fun onCreate() {
+        super.onCreate()
+        this.container = DefaultContainerApp(this)
+    }
+}
