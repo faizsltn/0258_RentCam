@@ -48,3 +48,21 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
         _uiState.update { it.copy(errorEmail = errorEmail, errorPassword = errorPassword) }
         return errorEmail == null && errorPassword == null
     }
+
+    // REQ-AUTH-02: login, pesan galat tampil jika gagal
+    fun login() {
+        if (_uiState.value.isLoading || !validasiInput()) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            val hasil = try {
+                authRepository.login(_uiState.value.email, _uiState.value.password)
+            } catch (e: Exception) {
+                Result.failure(Exception("Terjadi kesalahan, silakan coba lagi"))
+            }
+            // Jika berhasil, SesiViewModel otomatis membuka halaman sesuai role
+            _uiState.update {
+                it.copy(isLoading = false, pesanGalat = hasil.exceptionOrNull()?.message)
+            }
+        }
+    }
+}
