@@ -77,3 +77,16 @@ fun RentCamApp(
         )
     }
 }
+
+// Halaman sebelum login
+@Composable
+fun HostNavigasiAuth(navController: NavHostController = rememberNavController()) {
+    NavHost(navController = navController, startDestination = DestinasiLogin.route) {
+        composable(DestinasiLogin.route) {
+            HalamanLogin(onDaftarClick = { navController.navigate(DestinasiRegister.route) })
+        }
+        composable(DestinasiRegister.route) {
+            HalamanSegera(DestinasiRegister.judul)
+        }
+    }
+}
