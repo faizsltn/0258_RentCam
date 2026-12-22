@@ -19,3 +19,17 @@ class JaringanAuthRepository(
     private val api: ApiService,
     private val session: SessionManager
 ) : AuthRepository {
+
+    // REQ-AUTH-02 dan REQ-AUTH-03: login lalu simpan token dan role di DataStore
+    override suspend fun login(email: String, password: String): Result<User> = try {
+        val res = api.login(LoginRequest(email.trim(), password))
+        val body = res.body()
+        if (res.isSuccessful && body != null) {
+            session.simpanSesi(body)
+            Result.success(body.user)
+        } else {
+            Result.failure(Exception(res.pesanGalat()))
+        }
+    } catch (e: IOException) {
+        Result.failure(Exception(PESAN_TIDAK_TERHUBUNG))
+    }
