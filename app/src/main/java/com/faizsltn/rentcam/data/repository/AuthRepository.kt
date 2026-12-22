@@ -46,3 +46,16 @@ class JaringanAuthRepository(
     } catch (e: IOException) {
         Result.failure(Exception(PESAN_TIDAK_TERHUBUNG))
     }
+
+    // REQ-AUTH-06: hapus refresh token di server dan seluruh token di perangkat
+    override suspend fun logout() {
+        val refreshToken = session.ambilRefreshToken()
+        try {
+            if (refreshToken != null) api.logout(RefreshTokenRequest(refreshToken))
+        } catch (e: IOException) {
+            // Tetap logout di perangkat walaupun server tidak terjangkau
+        } finally {
+            session.hapusSesi()
+        }
+    }
+}
