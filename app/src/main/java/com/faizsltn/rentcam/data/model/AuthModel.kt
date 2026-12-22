@@ -16,3 +16,8 @@ data class RegisterRequest(
     @SerializedName("no_telepon") val noTelepon: String,
     val alamat: String?
 )
+
+// Body POST /auth/refresh dan POST /auth/logout
+data class RefreshTokenRequest(
+    @SerializedName("refresh_token") val refreshToken: String
+)
