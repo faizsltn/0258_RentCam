@@ -46,3 +46,12 @@ private val menuPenyewa = listOf(
     MenuNavigasi(DestinasiTransaksi, Icons.AutoMirrored.Filled.ReceiptLong),
     MenuNavigasi(DestinasiProfil, Icons.Filled.Person)
 )
+
+// SRS 4.1: menu Admin
+private val menuAdmin = listOf(
+    MenuNavigasi(DestinasiDashboard, Icons.Filled.Dashboard),
+    MenuNavigasi(DestinasiAlat, Icons.Filled.Inventory),
+    MenuNavigasi(DestinasiTransaksi, Icons.AutoMirrored.Filled.ReceiptLong),
+    MenuNavigasi(DestinasiPengguna, Icons.Filled.Group),
+    MenuNavigasi(DestinasiProfil, Icons.Filled.Person)
+)
