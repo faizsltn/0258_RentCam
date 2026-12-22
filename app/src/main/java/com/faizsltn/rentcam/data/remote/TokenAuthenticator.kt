@@ -48,3 +48,9 @@ class TokenAuthenticator(
             return ulangiDenganToken(response, tokenBaru)
         }
     }
+
+    private fun ulangiDenganToken(response: Response, token: String): Request =
+        response.request.newBuilder()
+            .header("Authorization", "Bearer $token")
+            .build()
+}
