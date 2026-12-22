@@ -15,3 +15,21 @@ sealed interface StatusSesi {
     object BelumLogin : StatusSesi
     data class SudahLogin(val role: String, val namaLengkap: String) : StatusSesi
 }
+
+class SesiViewModel(
+    sessionManager: SessionManager,
+    private val authRepository: AuthRepository
+) : ViewModel() {
+
+    // Cek token/role tersimpan saat aplikasi dibuka (SRS 3.1.2 Login)
+    val statusSesi: StateFlow<StatusSesi> =
+        combine(sessionManager.role, sessionManager.namaLengkap) { role, nama ->
+            if (role.isNullOrBlank()) StatusSesi.BelumLogin
+            else StatusSesi.SudahLogin(role, nama.orEmpty())
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, StatusSesi.Memuat)
+
+    // REQ-AUTH-06: logout
+    fun logout() {
+        viewModelScope.launch { authRepository.logout() }
+    }
+}
