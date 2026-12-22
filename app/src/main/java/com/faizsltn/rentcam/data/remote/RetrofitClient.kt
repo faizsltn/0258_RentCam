@@ -22,3 +22,20 @@ object RetrofitClient {
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
+
+    fun buatApiService(session: SessionManager): ApiService {
+        // Klien khusus refresh token, tanpa authenticator supaya tidak berulang
+        val apiTanpaAuth = buatRetrofit(
+            OkHttpClient.Builder().addInterceptor(logging()).build()
+        ).create(ApiService::class.java)
+
+        val client = OkHttpClient.Builder()
+            .addInterceptor(AuthInterceptor(session))
+            .authenticator(TokenAuthenticator(session, apiTanpaAuth))
+            .addInterceptor(logging())
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .build()
+
+        return buatRetrofit(client).create(ApiService::class.java)
+    }
