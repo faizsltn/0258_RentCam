@@ -18,3 +18,20 @@ data class LoginUiState(
     val isLoading: Boolean = false,
     val pesanGalat: String? = null
 )
+
+class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(LoginUiState())
+    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    fun ubahEmail(nilai: String) {
+        _uiState.update { it.copy(email = nilai, errorEmail = null) }
+    }
+
+    fun ubahPassword(nilai: String) {
+        _uiState.update { it.copy(password = nilai, errorPassword = null) }
+    }
+
+    fun pesanGalatDitampilkan() {
+        _uiState.update { it.copy(pesanGalat = null) }
+    }
