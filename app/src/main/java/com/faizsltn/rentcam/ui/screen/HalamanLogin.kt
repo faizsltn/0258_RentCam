@@ -66,3 +66,122 @@ fun HalamanLogin(
             viewModel.pesanGalatDitampilkan()
         }
     }
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Filled.PhotoCamera,
+                contentDescription = null,
+                modifier = Modifier.size(72.dp),
+                tint = MaterialTheme.colorScheme.secondary
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = buildAnnotatedString {
+                    append("Rent")
+                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary)) {
+                        append("Cam")
+                    }
+                },
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Rental alat fotografi dan videografi",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(32.dp))
+
+            val errorEmail = uiState.errorEmail
+            OutlinedTextField(
+                value = uiState.email,
+                onValueChange = viewModel::ubahEmail,
+                label = { Text("Email") },
+                placeholder = { Text("contoh: nama@gmail.com") },
+                singleLine = true,
+                isError = errorEmail != null,
+                supportingText = if (errorEmail != null) {
+                    { Text(errorEmail) }
+                } else null,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+
+            val errorPassword = uiState.errorPassword
+            OutlinedTextField(
+                value = uiState.password,
+                onValueChange = viewModel::ubahPassword,
+                label = { Text("Password") },
+                placeholder = { Text("Minimal 6 karakter") },
+                singleLine = true,
+                isError = errorPassword != null,
+                supportingText = if (errorPassword != null) {
+                    { Text(errorPassword) }
+                } else null,
+                visualTransformation = if (tampilkanPassword) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    IconButton(onClick = { tampilkanPassword = !tampilkanPassword }) {
+                        Icon(
+                            imageVector = if (tampilkanPassword) {
+                                Icons.Filled.VisibilityOff
+                            } else {
+                                Icons.Filled.Visibility
+                            },
+                            contentDescription = if (tampilkanPassword) {
+                                "Sembunyikan password"
+                            } else {
+                                "Tampilkan password"
+                            }
+                        )
+                    }
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onDone = { viewModel.login() }),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = viewModel::login,
+                enabled = !uiState.isLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text("Masuk")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = onDaftarClick, enabled = !uiState.isLoading) {
+                Text("Belum punya akun? Daftar")
+            }
+        }
+    }
+}
