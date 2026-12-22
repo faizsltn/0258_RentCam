@@ -44,3 +44,8 @@ data class LoginResponse(
 data class RefreshResponse(
     @SerializedName("access_token") val accessToken: String
 )
+
+// Respons yang hanya berisi pesan (register, logout, galat)
+data class MessageResponse(
+    val message: String
+)
