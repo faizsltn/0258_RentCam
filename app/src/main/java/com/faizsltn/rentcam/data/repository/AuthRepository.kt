@@ -33,3 +33,16 @@ class JaringanAuthRepository(
     } catch (e: IOException) {
         Result.failure(Exception(PESAN_TIDAK_TERHUBUNG))
     }
+
+    // REQ-AUTH-01: registrasi penyewa
+    override suspend fun register(data: RegisterRequest): Result<String> = try {
+        val res = api.register(data)
+        val body = res.body()
+        if (res.isSuccessful && body != null) {
+            Result.success(body.message)
+        } else {
+            Result.failure(Exception(res.pesanGalat()))
+        }
+    } catch (e: IOException) {
+        Result.failure(Exception(PESAN_TIDAK_TERHUBUNG))
+    }
