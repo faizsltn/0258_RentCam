@@ -90,3 +90,56 @@ fun HostNavigasiAuth(navController: NavHostController = rememberNavController())
         }
     }
 }
+
+// Halaman setelah login, bottom navigation sesuai role (REQ-AUTH-05)
+@Composable
+fun HostNavigasiUtama(
+    role: String,
+    namaLengkap: String,
+    onLogout: () -> Unit,
+    navController: NavHostController = rememberNavController()
+) {
+    val menu = if (role == "ADMIN") menuAdmin else menuPenyewa
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val ruteAktif = backStackEntry?.destination?.route
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                menu.forEach { item ->
+                    NavigationBarItem(
+                        selected = ruteAktif == item.destinasi.route,
+                        onClick = {
+                            navController.navigate(item.destinasi.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(item.ikon, contentDescription = item.destinasi.judul) },
+                        label = { Text(item.destinasi.judul) }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        // Admin mulai dari Dashboard, Penyewa mulai dari Katalog (SRS 3.1.2)
+        NavHost(
+            navController = navController,
+            startDestination = menu.first().destinasi.route,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(DestinasiDashboard.route) { HalamanSegera(DestinasiDashboard.judul) }
+            composable(DestinasiAlat.route) { HalamanSegera(DestinasiAlat.judul) }
+            composable(DestinasiPengguna.route) { HalamanSegera(DestinasiPengguna.judul) }
+            composable(DestinasiKatalog.route) { HalamanSegera(DestinasiKatalog.judul) }
+            composable(DestinasiDaftarSewa.route) { HalamanSegera(DestinasiDaftarSewa.judul) }
+            composable(DestinasiTransaksi.route) { HalamanSegera(DestinasiTransaksi.judul) }
+            composable(DestinasiProfil.route) {
+                HalamanProfil(namaLengkap = namaLengkap, role = role, onLogout = onLogout)
+            }
+        }
+    }
+}
