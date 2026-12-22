@@ -39,3 +39,10 @@ object RetrofitClient {
 
         return buatRetrofit(client).create(ApiService::class.java)
     }
+
+    // Mengubah "/uploads/xxx.png" dari backend menjadi URL lengkap
+    fun urlLengkap(path: String?): String? =
+        if (path.isNullOrBlank()) null
+        else if (path.startsWith("http")) path
+        else BASE_URL.trimEnd('/') + path
+}
