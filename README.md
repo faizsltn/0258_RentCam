@@ -61,3 +61,16 @@ Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https:/
 - **Konfigurasi Manifest** (`71fbae6`, `0e6419c`): Izin akses internet dan koneksi HTTP ke backend lokal.
 - **Konfigurasi Android Studio** (`9e46749`, `c6be1df`, `6b33922`): Pengaturan VCS dan tampilan IDE.
 - **Dokumentasi** (`e4c8e2d`): README repositori mobile.
+
+### Minggu 4 (22 Desember 2026)
+- **Model Autentikasi** (`98332d0`, `3fac621`, `c82a13c`, `39ca9be`, `251132d`, `66b26ef`, `847da4b`): Data class request dan response untuk login, registrasi, refresh token, dan pesan umum dari API.
+- **ApiService dan Penanganan Galat** (`3c6e3a0`, `97a5884`): Endpoint autentikasi Retrofit serta pembacaan pesan galat `{"message": "..."}` dari backend.
+- **Interceptor dan Authenticator JWT** (`bd6a038`, `ce8737c`, `5304b20`, `6dd4bee`): Penyisipan header Bearer token dan pembaruan access token otomatis saat respons 401.
+- **Konfigurasi Retrofit** (`51518cc`, `a63e277`, `61f5d62`): Base URL backend, logging, timeout OkHttp, dan pembentuk URL file dari server.
+- **SessionManager DataStore** (`c87fea3`, `2821095`, `a1ee72b`, `4289981`): Penyimpanan access token, refresh token, dan role pengguna di DataStore.
+- **AuthRepository** (`cf68b09`, `7b9ea8d`, `0022fb6`, `8081bc4`, `4c03ad9`): Fungsi login, registrasi, dan logout yang menghapus refresh token di server dan perangkat.
+- **ContainerApp dan Application** (`efe1d7a`, `fda5b96`, `29c95ef`, `0657b40`): Wadah dependensi aplikasi dan kelas `AplikasiRentCam`.
+- **ViewModel Sesi dan Login** (`e06f6ba`, `36ce8bd`, `d85de72`, `ee24016`, `a7ae5a4`, `bd0b9bf`, `f25254e`, `d98b34b`): Pemantauan status sesi dengan StateFlow, validasi input login, dan factory `PenyediaViewModel`.
+- **Navigasi per Role** (`04a3ced`, `cd85e5a`, `9e04bc8`, `a9d518f`, `87ac3f0`, `2eb7cd5`, `27b63e7`, `99698bb`, `248dbe3`): Destinasi navigasi, bottom navigation khusus Admin dan Penyewa, serta pengalihan otomatis ke Login saat sesi berakhir.
+- **Halaman Login dan Profil** (`546e3e6`, `1eab7a6`, `a9ee8e0`, `572dcfc`): Form login dengan validasi inline dan Snackbar, serta tombol Keluar dengan dialog konfirmasi.
+- **Izin Jaringan Lokal Android 17** (`eb7efa2`, `d3329b3`): Izin `ACCESS_LOCAL_NETWORK` agar aplikasi dapat terhubung ke backend lokal pada target SDK 37.
