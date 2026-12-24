@@ -10,3 +10,8 @@ data class Kategori(
     @SerializedName("jumlah_produk") val jumlahProduk: Int = 0
 )
 
+// Body POST /kategori dan PUT /kategori/:id
+data class KategoriRequest(
+    @SerializedName("nama_kategori") val namaKategori: String,
+    val deskripsi: String
+)
