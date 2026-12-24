@@ -38,3 +38,45 @@ fun KolomInput(
 ) {
     var tampilkanPassword by rememberSaveable { mutableStateOf(false) }
     val teksBawah = pesanError ?: keteranganBantuan
+
+    OutlinedTextField(
+        value = nilai,
+        onValueChange = onNilaiBerubah,
+        label = { Text(label) },
+        placeholder = if (placeholder != null) {
+            { Text(placeholder) }
+        } else null,
+        isError = pesanError != null,
+        supportingText = if (teksBawah != null) {
+            { Text(teksBawah) }
+        } else null,
+        singleLine = minLines == 1,
+        minLines = minLines,
+        enabled = enabled,
+        visualTransformation = if (isPassword && !tampilkanPassword) {
+            PasswordVisualTransformation()
+        } else {
+            VisualTransformation.None
+        },
+        trailingIcon = if (isPassword) {
+            {
+                IconButton(onClick = { tampilkanPassword = !tampilkanPassword }) {
+                    Icon(
+                        imageVector = if (tampilkanPassword) {
+                            Icons.Filled.VisibilityOff
+                        } else {
+                            Icons.Filled.Visibility
+                        },
+                        contentDescription = if (tampilkanPassword) {
+                            "Sembunyikan password"
+                        } else {
+                            "Tampilkan password"
+                        }
+                    )
+                }
+            }
+        } else null,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+        modifier = modifier.fillMaxWidth()
+    )
+}
