@@ -60,3 +60,82 @@ class KategoriViewModel(private val repository: KategoriRepository) : ViewModel(
             }
         }
     }
+
+    // Pencarian dijalankan 0,4 detik setelah pengguna berhenti mengetik
+    fun ubahKataKunci(nilai: String) {
+        _uiState.update { it.copy(kataKunci = nilai) }
+        muatKategori(jeda = 400)
+    }
+
+    fun pesanDitampilkan() = _uiState.update { it.copy(pesan = null) }
+
+    // ===== Form tambah/ubah =====
+    fun bukaFormTambah() = _uiState.update { it.copy(form = FormKategori()) }
+
+    fun bukaFormUbah(kategori: Kategori) = _uiState.update {
+        it.copy(
+            form = FormKategori(
+                idKategori = kategori.idKategori,
+                nama = kategori.namaKategori,
+                deskripsi = kategori.deskripsi
+            )
+        )
+    }
+
+    fun tutupForm() = _uiState.update { it.copy(form = null) }
+
+    fun ubahNamaForm(nilai: String) = _uiState.update {
+        it.copy(form = it.form?.copy(nama = nilai, errorNama = null, errorUmum = null))
+    }
+
+    fun ubahDeskripsiForm(nilai: String) = _uiState.update {
+        it.copy(form = it.form?.copy(deskripsi = nilai, errorDeskripsi = null, errorUmum = null))
+    }
+
+    // REQ-KAT-01 Create dan REQ-KAT-03 Update
+    fun simpanForm() {
+        val form = _uiState.value.form ?: return
+        if (form.isMenyimpan) return
+
+        val nama = form.nama.trim()
+        val deskripsi = form.deskripsi.trim()
+        val errorNama = when {
+            nama.isEmpty() -> "Nama kategori wajib diisi"
+            nama.length > 50 -> "Nama kategori maksimal 50 karakter"
+            else -> null
+        }
+        val errorDeskripsi = when {
+            deskripsi.isEmpty() -> "Deskripsi wajib diisi"
+            deskripsi.length > 255 -> "Deskripsi maksimal 255 karakter"
+            else -> null
+        }
+        if (errorNama != null || errorDeskripsi != null) {
+            _uiState.update {
+                it.copy(form = form.copy(errorNama = errorNama, errorDeskripsi = errorDeskripsi))
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(form = form.copy(isMenyimpan = true, errorUmum = null)) }
+            val data = KategoriRequest(nama, deskripsi)
+            val idKategori = form.idKategori
+            val hasil = if (idKategori == null) {
+                repository.tambahKategori(data)
+            } else {
+                repository.ubahKategori(idKategori, data)
+            }
+            hasil.fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(form = null, pesan = pesan) }
+                    muatKategori()
+                },
+                onFailure = { e ->
+                    // Misalnya "Nama kategori sudah digunakan" ditampilkan di dalam form
+                    _uiState.update {
+                        it.copy(form = it.form?.copy(isMenyimpan = false, errorUmum = e.message))
+                    }
+                }
+            )
+        }
+    }
