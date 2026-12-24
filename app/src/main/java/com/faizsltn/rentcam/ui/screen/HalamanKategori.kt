@@ -142,3 +142,25 @@ fun HalamanKategori(
             }
         }
     }
+
+    uiState.form?.let { form ->
+        DialogFormKategori(
+            form = form,
+            onNamaBerubah = viewModel::ubahNamaForm,
+            onDeskripsiBerubah = viewModel::ubahDeskripsiForm,
+            onSimpan = viewModel::simpanForm,
+            onBatal = viewModel::tutupForm
+        )
+    }
+
+    // NFR-SAFE-01: konfirmasi sebelum menghapus
+    uiState.kategoriDihapus?.let { kategori ->
+        DialogKonfirmasi(
+            judul = "Hapus kategori",
+            pesan = "Hapus kategori \"${kategori.namaKategori}\"? Tindakan ini tidak dapat dibatalkan.",
+            teksKonfirmasi = "Hapus",
+            onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus
+        )
+    }
+}
