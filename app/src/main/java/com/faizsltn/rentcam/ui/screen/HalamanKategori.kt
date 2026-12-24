@@ -164,3 +164,61 @@ fun HalamanKategori(
         )
     }
 }
+
+// Kartu satu kategori: nama, deskripsi, jumlah produk (REQ-KAT-02)
+@Composable
+private fun KartuKategori(
+    kategori: Kategori,
+    isAdmin: Boolean,
+    onClick: () -> Unit,
+    onUbah: () -> Unit,
+    onHapus: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isAdmin) Modifier else Modifier.clickable(onClick = onClick))
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = kategori.namaKategori,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = kategori.deskripsi,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "${kategori.jumlahProduk} produk",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            // SRS 3.3.2: ikon ubah dan hapus, khusus Admin
+            if (isAdmin) {
+                IconButton(onClick = onUbah) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Ubah kategori")
+                }
+                IconButton(onClick = onHapus) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = "Hapus kategori",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+    }
+}
