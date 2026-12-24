@@ -8,6 +8,7 @@ import com.faizsltn.rentcam.data.remote.RetrofitClient
 interface ContainerApp {
     val sessionManager: SessionManager
     val authRepository: AuthRepository
+    val kategoriRepository: KategoriRepository
 }
 
 class DefaultContainerApp(context: Context) : ContainerApp {
@@ -20,6 +21,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val authRepository: AuthRepository by lazy {
         JaringanAuthRepository(retrofitService, sessionManager)
+    }
+
+    override val kategoriRepository: KategoriRepository by lazy {
+        JaringanKategoriRepository(retrofitService)
     }
 }
 
