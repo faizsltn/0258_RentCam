@@ -71,3 +71,17 @@ private val BentukRentCam = Shapes(
     large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
+
+// Material Design 3 (SRS 4.1), warna tetap (tidak mengikuti wallpaper)
+@Composable
+fun RentCamTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    MaterialTheme(
+        colorScheme = if (darkTheme) SkemaGelap else SkemaTerang,
+        typography = Typography,
+        shapes = BentukRentCam,
+        content = content
+    )
+}
