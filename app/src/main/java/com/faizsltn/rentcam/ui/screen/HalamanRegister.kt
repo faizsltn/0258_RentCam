@@ -54,3 +54,102 @@ fun HalamanRegister(
             viewModel.pesanGalatDitampilkan()
         }
     }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Daftar Akun") },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = "Buat akun penyewa untuk mulai menyewa alat.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(16.dp))
+
+            KolomInput(
+                nilai = uiState.namaLengkap,
+                onNilaiBerubah = viewModel::ubahNama,
+                label = "Nama lengkap",
+                placeholder = "contoh: Budi Santoso",
+                pesanError = uiState.errorNama
+            )
+            KolomInput(
+                nilai = uiState.email,
+                onNilaiBerubah = viewModel::ubahEmail,
+                label = "Email",
+                placeholder = "contoh: nama@gmail.com",
+                pesanError = uiState.errorEmail,
+                keyboardType = KeyboardType.Email
+            )
+            KolomInput(
+                nilai = uiState.noTelepon,
+                onNilaiBerubah = viewModel::ubahTelepon,
+                label = "Nomor telepon",
+                placeholder = "contoh: 081234567890",
+                pesanError = uiState.errorTelepon,
+                keteranganBantuan = "10-15 digit angka",
+                keyboardType = KeyboardType.Phone
+            )
+            KolomInput(
+                nilai = uiState.alamat,
+                onNilaiBerubah = viewModel::ubahAlamat,
+                label = "Alamat (opsional)",
+                placeholder = "contoh: Bantul, Yogyakarta",
+                pesanError = uiState.errorAlamat,
+                minLines = 2
+            )
+            KolomInput(
+                nilai = uiState.password,
+                onNilaiBerubah = viewModel::ubahPassword,
+                label = "Password",
+                placeholder = "Minimal 6 karakter",
+                pesanError = uiState.errorPassword,
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done,
+                isPassword = true
+            )
+            Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = viewModel::register,
+                enabled = !uiState.isLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text("Daftar")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            TextButton(
+                onClick = onKembali,
+                enabled = !uiState.isLoading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Sudah punya akun? Masuk")
+            }
+        }
+    }
