@@ -69,3 +69,76 @@ fun HalamanKategori(
             viewModel.pesanDitampilkan()
         }
     }
+
+    Scaffold(
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            // SRS 3.3.2: tombol (+) untuk menambah kategori, khusus Admin
+            if (isAdmin) {
+                FloatingActionButton(
+                    onClick = viewModel::bukaFormTambah,
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Tambah kategori")
+                }
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
+        ) {
+            // REQ-KAT-05: pencarian kategori
+            OutlinedTextField(
+                value = uiState.kataKunci,
+                onValueChange = viewModel::ubahKataKunci,
+                placeholder = { Text("Cari kategori") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            )
+
+            when {
+                uiState.isLoading && uiState.daftarKategori.isEmpty() -> Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) { CircularProgressIndicator() }
+
+                uiState.galatMuat != null -> PesanKosong(
+                    pesan = uiState.galatMuat ?: "",
+                    teksTombol = "Coba lagi",
+                    onTombol = { viewModel.muatKategori() }
+                )
+
+                uiState.daftarKategori.isEmpty() -> PesanKosong(
+                    pesan = if (uiState.kataKunci.isBlank()) {
+                        "Belum ada kategori"
+                    } else {
+                        "Kategori \"${uiState.kataKunci}\" tidak ditemukan"
+                    }
+                )
+
+                else -> LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 88.dp)
+                ) {
+                    items(uiState.daftarKategori, key = { it.idKategori }) { kategori ->
+                        KartuKategori(
+                            kategori = kategori,
+                            isAdmin = isAdmin,
+                            onClick = { onKategoriDipilih(kategori) },
+                            onUbah = { viewModel.bukaFormUbah(kategori) },
+                            onHapus = { viewModel.mintaHapus(kategori) }
+                        )
+                    }
+                }
+            }
+        }
+    }
