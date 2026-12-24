@@ -1,5 +1,8 @@
 package com.faizsltn.rentcam.data.remote
 
+import com.faizsltn.rentcam.data.model.DaftarResponse
+import com.faizsltn.rentcam.data.model.Kategori
+import com.faizsltn.rentcam.data.model.KategoriRequest
 import com.faizsltn.rentcam.data.model.LoginRequest
 import com.faizsltn.rentcam.data.model.LoginResponse
 import com.faizsltn.rentcam.data.model.MessageResponse
@@ -9,7 +12,12 @@ import com.faizsltn.rentcam.data.model.RegisterRequest
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -26,4 +34,20 @@ interface ApiService {
     // Dipakai TokenAuthenticator (sinkron, bukan suspend)
     @POST("auth/refresh")
     fun refreshToken(@Body body: RefreshTokenRequest): Call<RefreshResponse>
+
+    // ===== Kategori Alat (SRS 3.3) =====
+    @GET("kategori")
+    suspend fun getKategori(@Query("q") kataKunci: String?): Response<DaftarResponse<Kategori>>
+
+    @POST("kategori")
+    suspend fun tambahKategori(@Body body: KategoriRequest): Response<MessageResponse>
+
+    @PUT("kategori/{id}")
+    suspend fun ubahKategori(
+        @Path("id") id: Int,
+        @Body body: KategoriRequest
+    ): Response<MessageResponse>
+
+    @DELETE("kategori/{id}")
+    suspend fun hapusKategori(@Path("id") id: Int): Response<MessageResponse>
 }
