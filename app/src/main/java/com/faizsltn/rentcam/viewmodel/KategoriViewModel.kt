@@ -33,3 +33,30 @@ data class KategoriUiState(
     val form: FormKategori? = null,
     val kategoriDihapus: Kategori? = null
 )
+
+class KategoriViewModel(private val repository: KategoriRepository) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(KategoriUiState())
+    val uiState: StateFlow<KategoriUiState> = _uiState.asStateFlow()
+
+    private var jobMuat: Job? = null
+
+    init {
+        muatKategori()
+    }
+
+    // REQ-KAT-02 Read dan REQ-KAT-05 Search
+    fun muatKategori(jeda: Long = 0) {
+        jobMuat?.cancel()
+        jobMuat = viewModelScope.launch {
+            if (jeda > 0) delay(jeda)
+            _uiState.update { it.copy(isLoading = true, galatMuat = null) }
+            val hasil = repository.getKategori(_uiState.value.kataKunci.trim())
+            _uiState.update { state ->
+                hasil.fold(
+                    onSuccess = { state.copy(isLoading = false, daftarKategori = it) },
+                    onFailure = { state.copy(isLoading = false, galatMuat = it.message) }
+                )
+            }
+        }
+    }
