@@ -139,3 +139,26 @@ class KategoriViewModel(private val repository: KategoriRepository) : ViewModel(
             )
         }
     }
+
+    // ===== Hapus (REQ-KAT-04) =====
+    fun mintaHapus(kategori: Kategori) = _uiState.update { it.copy(kategoriDihapus = kategori) }
+
+    fun batalHapus() = _uiState.update { it.copy(kategoriDihapus = null) }
+
+    fun konfirmasiHapus() {
+        val kategori = _uiState.value.kategoriDihapus ?: return
+        _uiState.update { it.copy(kategoriDihapus = null) }
+        viewModelScope.launch {
+            repository.hapusKategori(kategori.idKategori).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(pesan = pesan) }
+                    muatKategori()
+                },
+                onFailure = { e ->
+                    // Misalnya "Kategori masih memiliki produk sehingga tidak dapat dihapus"
+                    _uiState.update { it.copy(pesan = e.message) }
+                }
+            )
+        }
+    }
+}
