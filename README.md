@@ -44,7 +44,7 @@ app/src/main/java/com/faizsltn/rentcam/
 ## Status Fitur
 | Fitur | Backend | Android |
 |---|---|---|
-| Autentikasi & Otorisasi (JWT) | ✅ | ⬜ |
+| Autentikasi & Otorisasi (JWT) | ✅ | ✅ |
 | Dashboard Admin | ✅ | ⬜ |
 | Manajemen Kategori Alat (CRUDS) | ✅ | ⬜ |
 | Manajemen Produk Alat (CRUDS) | ✅ | ⬜ |
