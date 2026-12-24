@@ -153,3 +153,16 @@ fun HalamanRegister(
             }
         }
     }
+
+    // Registrasi berhasil: tampilkan pesan lalu kembali ke Login (SRS 3.1.2)
+    uiState.pesanBerhasil?.let { pesan ->
+        AlertDialog(
+            onDismissRequest = onKembali,
+            title = { Text("Registrasi berhasil") },
+            text = { Text(pesan) },
+            confirmButton = {
+                TextButton(onClick = onKembali) { Text("Ke halaman Login") }
+            }
+        )
+    }
+}
