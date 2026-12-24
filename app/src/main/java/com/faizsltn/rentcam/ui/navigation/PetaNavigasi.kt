@@ -36,6 +36,8 @@ import com.faizsltn.rentcam.ui.screen.HalamanProfil
 import com.faizsltn.rentcam.viewmodel.PenyediaViewModel
 import com.faizsltn.rentcam.viewmodel.SesiViewModel
 import com.faizsltn.rentcam.viewmodel.StatusSesi
+import com.faizsltn.rentcam.ui.screen.HalamanRegister
+import com.faizsltn.rentcam.ui.screen.HalamanAlat
 
 data class MenuNavigasi(val destinasi: DestinasiNavigasi, val ikon: ImageVector)
 
@@ -86,7 +88,7 @@ fun HostNavigasiAuth(navController: NavHostController = rememberNavController())
             HalamanLogin(onDaftarClick = { navController.navigate(DestinasiRegister.route) })
         }
         composable(DestinasiRegister.route) {
-            HalamanSegera(DestinasiRegister.judul)
+            HalamanRegister(onKembali = { navController.popBackStack() })
         }
     }
 }
@@ -132,7 +134,7 @@ fun HostNavigasiUtama(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(DestinasiDashboard.route) { HalamanSegera(DestinasiDashboard.judul) }
-            composable(DestinasiAlat.route) { HalamanSegera(DestinasiAlat.judul) }
+            composable(DestinasiAlat.route) { HalamanAlat() }
             composable(DestinasiPengguna.route) { HalamanSegera(DestinasiPengguna.judul) }
             composable(DestinasiKatalog.route) { HalamanSegera(DestinasiKatalog.judul) }
             composable(DestinasiDaftarSewa.route) { HalamanSegera(DestinasiDaftarSewa.judul) }
