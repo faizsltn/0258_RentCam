@@ -20,5 +20,11 @@ object PenyediaViewModel {
         initializer {
             LoginViewModel(aplikasiRentCam().container.authRepository)
         }
+        initializer {
+            RegisterViewModel(aplikasiRentCam().container.authRepository)
+        }
+        initializer {
+            KategoriViewModel(aplikasiRentCam().container.kategoriRepository)
+        }
     }
 }
