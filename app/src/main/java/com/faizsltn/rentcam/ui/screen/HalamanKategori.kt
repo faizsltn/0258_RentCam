@@ -222,3 +222,57 @@ private fun KartuKategori(
         }
     }
 }
+
+// Dialog form tambah/ubah kategori (REQ-KAT-01, REQ-KAT-03)
+@Composable
+private fun DialogFormKategori(
+    form: FormKategori,
+    onNamaBerubah: (String) -> Unit,
+    onDeskripsiBerubah: (String) -> Unit,
+    onSimpan: () -> Unit,
+    onBatal: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!form.isMenyimpan) onBatal() },
+        title = { Text(if (form.idKategori == null) "Tambah kategori" else "Ubah kategori") },
+        text = {
+            Column {
+                KolomInput(
+                    nilai = form.nama,
+                    onNilaiBerubah = onNamaBerubah,
+                    label = "Nama kategori",
+                    placeholder = "contoh: Drone",
+                    pesanError = form.errorNama,
+                    keteranganBantuan = "Wajib, unik, maksimal 50 karakter"
+                )
+                KolomInput(
+                    nilai = form.deskripsi,
+                    onNilaiBerubah = onDeskripsiBerubah,
+                    label = "Deskripsi",
+                    placeholder = "contoh: Drone untuk foto dan video udara",
+                    pesanError = form.errorDeskripsi,
+                    minLines = 3
+                )
+                form.errorUmum?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onSimpan, enabled = !form.isMenyimpan) {
+                if (form.isMenyimpan) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Simpan")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onBatal, enabled = !form.isMenyimpan) { Text("Batal") }
+        }
+    )
+}
