@@ -53,3 +53,19 @@ object DestinasiProfil : DestinasiNavigasi {
     override val route = "profil"
     override val judul = "Profil"
 }
+
+// ===== Produk Alat =====
+object DestinasiDetailAlat : DestinasiNavigasi {
+    override val route = "detail_alat"
+    override val judul = "Detail Alat"
+    const val idProdukArg = "idProduk"
+    val routeDenganArgumen = "$route/{$idProdukArg}"
+}
+
+// idProduk = 0 berarti tambah produk baru, > 0 berarti ubah produk
+object DestinasiFormProduk : DestinasiNavigasi {
+    override val route = "form_produk"
+    override val judul = "Form Produk"
+    const val idProdukArg = "idProduk"
+    val routeDenganArgumen = "$route?$idProdukArg={$idProdukArg}"
+}
