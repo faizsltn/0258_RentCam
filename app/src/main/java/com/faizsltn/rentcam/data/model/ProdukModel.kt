@@ -30,3 +30,15 @@ data class DetailProduk(
     @SerializedName("jumlah_ulasan") val jumlahUlasan: Int,
     val ulasan: List<Ulasan>
 )
+
+// Body POST /produk dan PUT /produk/:id (REQ-PRD-01, REQ-PRD-03)
+data class ProdukRequest(
+    @SerializedName("id_kategori") val idKategori: Int,
+    @SerializedName("nama_alat") val namaAlat: String,
+    val merek: String,
+    val spesifikasi: String?,
+    val kelengkapan: String?,
+    @SerializedName("harga_per_hari") val hargaPerHari: Int,
+    val stok: Int,
+    @SerializedName("gambar_url") val gambarUrl: String?
+)
