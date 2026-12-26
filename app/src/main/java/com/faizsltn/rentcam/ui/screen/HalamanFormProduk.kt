@@ -200,3 +200,60 @@ fun HalamanFormProduk(
             }
         }
     }
+
+    // Berhasil disimpan: tampilkan pesan dari server lalu kembali
+    uiState.pesanBerhasil?.let { pesan ->
+        AlertDialog(
+            onDismissRequest = onKembali,
+            title = { Text("Berhasil") },
+            text = { Text(pesan) },
+            confirmButton = { TextButton(onClick = onKembali) { Text("OK") } }
+        )
+    }
+}
+
+// Pilihan kategori dalam bentuk dropdown (REQ-PRD-01)
+@Composable
+private fun PilihKategori(
+    daftar: List<Kategori>,
+    idTerpilih: Int?,
+    pesanError: String?,
+    onPilih: (Int) -> Unit
+) {
+    var terbuka by remember { mutableStateOf(false) }
+    val namaTerpilih = daftar.firstOrNull { it.idKategori == idTerpilih }?.namaKategori.orEmpty()
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = namaTerpilih,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Kategori") },
+            placeholder = { Text("Pilih kategori") },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+            isError = pesanError != null,
+            supportingText = if (pesanError != null) {
+                { Text(pesanError) }
+            } else null,
+            keyboardOptions = KeyboardOptions.Default,
+            modifier = Modifier.fillMaxWidth()
+        )
+        // Lapisan transparan supaya seluruh kolom bisa ditekan untuk membuka pilihan
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable { terbuka = true }
+        )
+        DropdownMenu(expanded = terbuka, onDismissRequest = { terbuka = false }) {
+            daftar.forEach { kategori ->
+                DropdownMenuItem(
+                    text = { Text(kategori.namaKategori) },
+                    onClick = {
+                        onPilih(kategori.idKategori)
+                        terbuka = false
+                    }
+                )
+            }
+        }
+    }
+}
