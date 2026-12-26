@@ -25,3 +25,18 @@ data class DetailTransaksiUiState(
     val konfirmasiBatal: Boolean = false,
     val dibatalkan: Boolean = false
 )
+
+class DetailTransaksiViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val transaksiRepository: TransaksiRepository,
+    private val penyimpananBukti: PenyimpananBukti
+) : ViewModel() {
+
+    val idTransaksi: Int = checkNotNull(savedStateHandle[ARG_ID_TRANSAKSI])
+
+    private val _uiState = MutableStateFlow(DetailTransaksiUiState())
+    val uiState: StateFlow<DetailTransaksiUiState> = _uiState.asStateFlow()
+
+    init {
+        muatDetail()
+    }
