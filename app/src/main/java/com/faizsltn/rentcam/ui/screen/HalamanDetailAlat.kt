@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,10 +27,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +51,7 @@ import com.faizsltn.rentcam.ui.components.PesanKosong
 import com.faizsltn.rentcam.ui.components.formatRupiah
 import com.faizsltn.rentcam.viewmodel.DetailProdukViewModel
 import com.faizsltn.rentcam.viewmodel.PenyediaViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,9 +60,12 @@ fun HalamanDetailAlat(
     onKembali: () -> Unit,
     onUbah: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    onTambahKeDaftarSewa: ((DetailProduk) -> String)? = null,
     viewModel: DetailProdukViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     // Muat ulang setelah kembali dari Form Produk (data bisa berubah)
     LifecycleResumeEffect(Unit) {
@@ -65,6 +76,7 @@ fun HalamanDetailAlat(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Detail Alat") },
@@ -83,6 +95,32 @@ fun HalamanDetailAlat(
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0)
             )
+        },
+        bottomBar = {
+            // REQ-TRX-01: Penyewa menambahkan alat ke Daftar Sewa
+            val detail = uiState.detail
+            if (onTambahKeDaftarSewa != null && detail != null) {
+                Surface(shadowElevation = 8.dp) {
+                    Button(
+                        onClick = {
+                            val pesan = onTambahKeDaftarSewa(detail)
+                            scope.launch {
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                snackbarHostState.showSnackbar(pesan)
+                            }
+                        },
+                        enabled = detail.stok > 0,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                            .height(52.dp)
+                    ) {
+                        Icon(Icons.Filled.AddShoppingCart, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (detail.stok > 0) "Tambah ke Daftar Sewa" else "Stok habis")
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         val detail = uiState.detail
