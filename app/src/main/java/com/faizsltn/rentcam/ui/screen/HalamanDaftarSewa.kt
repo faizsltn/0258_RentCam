@@ -159,3 +159,96 @@ fun HalamanDaftarSewa(
             }
         }
     }
+
+    if (tampilkanKalender) {
+        DialogTanggal(
+            awal = uiState.tanggalMulai,
+            onPilih = { millis ->
+                viewModel.pilihTanggal(millis)
+                tampilkanKalender = false
+            },
+            onBatal = { tampilkanKalender = false }
+        )
+    }
+
+    // REQ-TRX-01: tampilkan kode booking setelah berhasil diajukan
+    uiState.hasil?.let { hasil ->
+        DialogHasil(
+            hasil = hasil,
+            onLihatTransaksi = {
+                viewModel.hasilDitampilkan()
+                onLihatTransaksi()
+            },
+            onTutup = viewModel::hasilDitampilkan
+        )
+    }
+}
+
+// Satu alat di Daftar Sewa dengan pengatur jumlah unit (≥ 1 dan ≤ stok)
+@Composable
+private fun KartuItemSewa(
+    item: ItemDaftarSewa,
+    onKurang: () -> Unit,
+    onTambah: () -> Unit,
+    onHapus: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GambarAlat(
+                gambarUrl = item.gambarUrl,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.namaAlat,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = item.namaKategori,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "${formatRupiah(item.hargaPerHari)}/hari",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onKurang, enabled = item.jumlah > 1) {
+                        Icon(Icons.Filled.Remove, contentDescription = "Kurangi jumlah")
+                    }
+                    Text(text = "${item.jumlah}", style = MaterialTheme.typography.titleMedium)
+                    IconButton(onClick = onTambah, enabled = item.jumlah < item.stok) {
+                        Icon(Icons.Filled.Add, contentDescription = "Tambah jumlah")
+                    }
+                    Text(
+                        text = "maks. ${item.stok}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            IconButton(onClick = onHapus) {
+                Icon(
+                    Icons.Filled.Delete,
+                    contentDescription = "Hapus dari Daftar Sewa",
+                    tint = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+    }
+}
