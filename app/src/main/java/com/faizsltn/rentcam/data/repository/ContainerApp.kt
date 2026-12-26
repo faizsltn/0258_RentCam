@@ -9,6 +9,7 @@ interface ContainerApp {
     val sessionManager: SessionManager
     val authRepository: AuthRepository
     val kategoriRepository: KategoriRepository
+    val produkRepository: ProdukRepository
 }
 
 class DefaultContainerApp(context: Context) : ContainerApp {
@@ -25,6 +26,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val kategoriRepository: KategoriRepository by lazy {
         JaringanKategoriRepository(retrofitService)
+    }
+
+    override val produkRepository: ProdukRepository by lazy {
+        JaringanProdukRepository(retrofitService)
     }
 }
 
