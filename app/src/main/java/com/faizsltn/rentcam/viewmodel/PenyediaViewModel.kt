@@ -1,11 +1,11 @@
 package com.faizsltn.rentcam.viewmodel
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.faizsltn.rentcam.data.repository.AplikasiRentCam
-import androidx.lifecycle.createSavedStateHandle
 
 fun CreationExtras.aplikasiRentCam(): AplikasiRentCam =
     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as AplikasiRentCam
@@ -44,6 +44,19 @@ object PenyediaViewModel {
                 this.createSavedStateHandle(),
                 aplikasiRentCam().container.produkRepository,
                 aplikasiRentCam().container.kategoriRepository
+            )
+        }
+        initializer {
+            DaftarSewaViewModel(aplikasiRentCam().container.transaksiRepository)
+        }
+        initializer {
+            TransaksiViewModel(aplikasiRentCam().container.transaksiRepository)
+        }
+        initializer {
+            DetailTransaksiViewModel(
+                this.createSavedStateHandle(),
+                aplikasiRentCam().container.transaksiRepository,
+                aplikasiRentCam().container.penyimpananBukti
             )
         }
     }
