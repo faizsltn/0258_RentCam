@@ -5,6 +5,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.faizsltn.rentcam.data.repository.AplikasiRentCam
+import androidx.lifecycle.createSavedStateHandle
 
 fun CreationExtras.aplikasiRentCam(): AplikasiRentCam =
     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as AplikasiRentCam
@@ -25,6 +26,25 @@ object PenyediaViewModel {
         }
         initializer {
             KategoriViewModel(aplikasiRentCam().container.kategoriRepository)
+        }
+        initializer {
+            ProdukViewModel(
+                aplikasiRentCam().container.produkRepository,
+                aplikasiRentCam().container.kategoriRepository
+            )
+        }
+        initializer {
+            DetailProdukViewModel(
+                this.createSavedStateHandle(),
+                aplikasiRentCam().container.produkRepository
+            )
+        }
+        initializer {
+            FormProdukViewModel(
+                this.createSavedStateHandle(),
+                aplikasiRentCam().container.produkRepository,
+                aplikasiRentCam().container.kategoriRepository
+            )
         }
     }
 }
