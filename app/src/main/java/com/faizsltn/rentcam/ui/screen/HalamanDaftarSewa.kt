@@ -380,3 +380,70 @@ private fun BarisRingkasan(label: String, nilai: String) {
         Text(text = nilai, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+// Kalender: tanggal sebelum hari ini tidak bisa dipilih (REQ-TRX-01)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DialogTanggal(
+    awal: LocalDate?,
+    onPilih: (Long) -> Unit,
+    onBatal: () -> Unit
+) {
+    val hariIniUtc = remember {
+        LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    }
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = awal?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= hariIniUtc
+            override fun isSelectableYear(year: Int): Boolean = year >= LocalDate.now().year
+        }
+    )
+    DatePickerDialog(
+        onDismissRequest = onBatal,
+        confirmButton = {
+            TextButton(
+                onClick = { state.selectedDateMillis?.let(onPilih) },
+                enabled = state.selectedDateMillis != null
+            ) { Text("Pilih") }
+        },
+        dismissButton = { TextButton(onClick = onBatal) { Text("Batal") } }
+    ) {
+        DatePicker(state = state)
+    }
+}
+
+@Composable
+private fun DialogHasil(
+    hasil: HasilAjukan,
+    onLihatTransaksi: () -> Unit,
+    onTutup: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onTutup,
+        title = { Text("Sewa berhasil diajukan") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(text = "Kode booking", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = hasil.kodeBooking,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                Text("Total biaya: ${formatRupiah(hasil.totalHarga)}")
+                Text("Status: ${StatusTransaksi.label(hasil.statusTransaksi)}")
+                Text(
+                    text = if (hasil.statusTransaksi == StatusTransaksi.MENUNGGU_PEMBAYARAN) {
+                        "Silakan unggah foto bukti transfer di menu Transaksi."
+                    } else {
+                        "Tunjukkan kode booking dan bawa KTP/KTM asli saat mengambil alat di toko."
+                    },
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onLihatTransaksi) { Text("Lihat Transaksi") } },
+        dismissButton = { TextButton(onClick = onTutup) { Text("Tutup") } }
+    )
+}
