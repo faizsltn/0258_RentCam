@@ -79,3 +79,48 @@ class DetailTransaksiViewModel(
             )
         }
     }
+
+    // ===== Ubah status oleh Admin (REQ-TRX-05) =====
+    fun mintaUbahStatus(statusBaru: String) = _uiState.update { it.copy(statusDikonfirmasi = statusBaru) }
+
+    fun batalUbahStatus() = _uiState.update { it.copy(statusDikonfirmasi = null) }
+
+    fun konfirmasiUbahStatus() {
+        val statusBaru = _uiState.value.statusDikonfirmasi ?: return
+        _uiState.update { it.copy(statusDikonfirmasi = null, isMemproses = true) }
+        viewModelScope.launch {
+            transaksiRepository.ubahStatus(idTransaksi, statusBaru).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(isMemproses = false, pesan = pesan) }
+                    muatDetail()
+                },
+                onFailure = { e -> _uiState.update { it.copy(isMemproses = false, pesan = e.message) } }
+            )
+        }
+    }
+
+    // ===== Pembatalan transaksi (REQ-TRX-06) =====
+    fun mintaBatal() = _uiState.update { it.copy(konfirmasiBatal = true) }
+
+    fun tutupKonfirmasiBatal() = _uiState.update { it.copy(konfirmasiBatal = false) }
+
+    fun konfirmasiBatal() {
+        val detail = _uiState.value.detail ?: return
+        _uiState.update { it.copy(konfirmasiBatal = false, isMemproses = true) }
+        viewModelScope.launch {
+            transaksiRepository.batalTransaksi(idTransaksi).fold(
+                onSuccess = { pesan ->
+                    penyimpananBukti.hapus(detail.kodeBooking)
+                    _uiState.update { it.copy(isMemproses = false, pesan = pesan, dibatalkan = true) }
+                },
+                onFailure = { e -> _uiState.update { it.copy(isMemproses = false, pesan = e.message) } }
+            )
+        }
+    }
+
+    fun pesanDitampilkan() = _uiState.update { it.copy(pesan = null) }
+
+    companion object {
+        const val ARG_ID_TRANSAKSI = "idTransaksi"
+    }
+}
