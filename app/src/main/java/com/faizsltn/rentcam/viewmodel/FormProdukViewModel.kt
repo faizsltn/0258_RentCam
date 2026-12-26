@@ -51,3 +51,33 @@ class FormProdukViewModel(
     init {
         muatData()
     }
+
+    private fun muatData() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isMemuat = true) }
+            kategoriRepository.getKategori("").onSuccess { daftar ->
+                _uiState.update { it.copy(daftarKategori = daftar) }
+            }
+            // Mode ubah: isi form dengan data produk lama
+            if (isUbah) {
+                produkRepository.getDetailProduk(idProduk).fold(
+                    onSuccess = { p ->
+                        _uiState.update {
+                            it.copy(
+                                idKategori = p.idKategori,
+                                namaAlat = p.namaAlat,
+                                merek = p.merek,
+                                spesifikasi = p.spesifikasi.orEmpty(),
+                                kelengkapan = p.kelengkapan.orEmpty(),
+                                harga = p.hargaPerHari.toString(),
+                                stok = p.stok.toString(),
+                                gambarUrl = p.gambarUrl.orEmpty()
+                            )
+                        }
+                    },
+                    onFailure = { e -> _uiState.update { it.copy(pesanGalat = e.message) } }
+                )
+            }
+            _uiState.update { it.copy(isMemuat = false) }
+        }
+    }
