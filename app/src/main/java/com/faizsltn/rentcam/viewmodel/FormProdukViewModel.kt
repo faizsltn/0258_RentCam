@@ -127,3 +127,39 @@ class FormProdukViewModel(
         return listOf(errorKategori, errorNama, errorMerek, errorHarga, errorStok, errorGambar)
             .all { it == null }
     }
+
+    // REQ-PRD-01 Create dan REQ-PRD-03 Update
+    fun simpan() {
+        if (_uiState.value.isMenyimpan || !validasiInput()) return
+        val s = _uiState.value
+        val data = ProdukRequest(
+            idKategori = s.idKategori ?: return,
+            namaAlat = s.namaAlat.trim(),
+            merek = s.merek.trim(),
+            spesifikasi = s.spesifikasi.trim().ifBlank { null },
+            kelengkapan = s.kelengkapan.trim().ifBlank { null },
+            hargaPerHari = s.harga.toInt(),
+            stok = s.stok.toInt(),
+            gambarUrl = s.gambarUrl.trim().ifBlank { null }
+        )
+        viewModelScope.launch {
+            _uiState.update { it.copy(isMenyimpan = true) }
+            val hasil = if (isUbah) {
+                produkRepository.ubahProduk(idProduk, data)
+            } else {
+                produkRepository.tambahProduk(data)
+            }
+            _uiState.update {
+                it.copy(
+                    isMenyimpan = false,
+                    pesanBerhasil = hasil.getOrNull(),
+                    pesanGalat = hasil.exceptionOrNull()?.message
+                )
+            }
+        }
+    }
+
+    companion object {
+        const val ARG_ID_PRODUK = "idProduk"
+    }
+}
