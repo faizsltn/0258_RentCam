@@ -48,3 +48,20 @@ class ProdukViewModel(
             }
         }
     }
+
+    // REQ-PRD-02 Read dan REQ-PRD-05 Search & Filter
+    fun muatProduk(jeda: Long = 0) {
+        jobMuat?.cancel()
+        jobMuat = viewModelScope.launch {
+            if (jeda > 0) delay(jeda)
+            _uiState.update { it.copy(isLoading = true, galatMuat = null) }
+            val state = _uiState.value
+            val hasil = produkRepository.getProduk(state.kataKunci.trim(), state.idKategoriTerpilih)
+            _uiState.update { s ->
+                hasil.fold(
+                    onSuccess = { s.copy(isLoading = false, daftarProduk = it) },
+                    onFailure = { s.copy(isLoading = false, galatMuat = it.message) }
+                )
+            }
+        }
+    }
