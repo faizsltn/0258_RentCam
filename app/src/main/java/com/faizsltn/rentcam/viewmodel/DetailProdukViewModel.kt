@@ -30,3 +30,22 @@ class DetailProdukViewModel(
     init {
         muatDetail()
     }
+
+    // REQ-PRD-02: detail alat, rata-rata rating, dan daftar ulasan
+    fun muatDetail() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, galat = null) }
+            val hasil = produkRepository.getDetailProduk(idProduk)
+            _uiState.update { s ->
+                hasil.fold(
+                    onSuccess = { s.copy(isLoading = false, detail = it) },
+                    onFailure = { s.copy(isLoading = false, galat = it.message) }
+                )
+            }
+        }
+    }
+
+    companion object {
+        const val ARG_ID_PRODUK = "idProduk"
+    }
+}
