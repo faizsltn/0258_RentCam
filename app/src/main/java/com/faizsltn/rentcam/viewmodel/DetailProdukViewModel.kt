@@ -16,3 +16,17 @@ data class DetailProdukUiState(
     val isLoading: Boolean = true,
     val galat: String? = null
 )
+
+class DetailProdukViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val produkRepository: ProdukRepository
+) : ViewModel() {
+
+    val idProduk: Int = checkNotNull(savedStateHandle[ARG_ID_PRODUK])
+
+    private val _uiState = MutableStateFlow(DetailProdukUiState())
+    val uiState: StateFlow<DetailProdukUiState> = _uiState.asStateFlow()
+
+    init {
+        muatDetail()
+    }
