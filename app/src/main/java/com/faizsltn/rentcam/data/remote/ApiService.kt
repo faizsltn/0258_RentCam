@@ -22,6 +22,14 @@ import com.faizsltn.rentcam.data.model.DataResponse
 import com.faizsltn.rentcam.data.model.DetailProduk
 import com.faizsltn.rentcam.data.model.Produk
 import com.faizsltn.rentcam.data.model.ProdukRequest
+import com.faizsltn.rentcam.data.model.AjukanTransaksiResponse
+import com.faizsltn.rentcam.data.model.DetailTransaksi
+import com.faizsltn.rentcam.data.model.StatusRequest
+import com.faizsltn.rentcam.data.model.Transaksi
+import com.faizsltn.rentcam.data.model.TransaksiRequest
+import okhttp3.MultipartBody
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 
 interface ApiService {
 
@@ -76,4 +84,34 @@ interface ApiService {
 
     @DELETE("produk/{id}")
     suspend fun hapusProduk(@Path("id") id: Int): Response<MessageResponse>
+
+    // ===== Transaksi Sewa (SRS 3.5) =====
+    @GET("transaksi")
+    suspend fun getTransaksi(
+        @Query("q") kataKunci: String?,
+        @Query("status") status: String?
+    ): Response<DaftarResponse<Transaksi>>
+
+    @GET("transaksi/{id}")
+    suspend fun getDetailTransaksi(@Path("id") id: Int): Response<DataResponse<DetailTransaksi>>
+
+    @POST("transaksi")
+    suspend fun ajukanTransaksi(@Body body: TransaksiRequest): Response<AjukanTransaksiResponse>
+
+    // REQ-TRX-03: multipart/form-data dengan field "bukti"
+    @Multipart
+    @POST("transaksi/{id}/bukti")
+    suspend fun uploadBukti(
+        @Path("id") id: Int,
+        @Part bukti: MultipartBody.Part
+    ): Response<MessageResponse>
+
+    @PUT("transaksi/{id}/status")
+    suspend fun ubahStatusTransaksi(
+        @Path("id") id: Int,
+        @Body body: StatusRequest
+    ): Response<MessageResponse>
+
+    @DELETE("transaksi/{id}")
+    suspend fun batalTransaksi(@Path("id") id: Int): Response<MessageResponse>
 }
