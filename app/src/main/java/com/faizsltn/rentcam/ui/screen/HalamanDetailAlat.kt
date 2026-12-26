@@ -1,0 +1,109 @@
+package com.faizsltn.rentcam.ui.screen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.faizsltn.rentcam.data.model.DetailProduk
+import com.faizsltn.rentcam.data.model.Ulasan
+import com.faizsltn.rentcam.ui.components.BarisBintang
+import com.faizsltn.rentcam.ui.components.GambarAlat
+import com.faizsltn.rentcam.ui.components.PesanKosong
+import com.faizsltn.rentcam.ui.components.formatRupiah
+import com.faizsltn.rentcam.viewmodel.DetailProdukViewModel
+import com.faizsltn.rentcam.viewmodel.PenyediaViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanDetailAlat(
+    isAdmin: Boolean,
+    onKembali: () -> Unit,
+    onUbah: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DetailProdukViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Muat ulang setelah kembali dari Form Produk (data bisa berubah)
+    LifecycleResumeEffect(Unit) {
+        viewModel.muatDetail()
+        onPauseOrDispose { }
+    }
+
+    Scaffold(
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            TopAppBar(
+                title = { Text("Detail Alat") },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                    }
+                },
+                actions = {
+                    // REQ-PRD-03: Admin bisa langsung mengubah produk dari detail
+                    if (isAdmin && uiState.detail != null) {
+                        IconButton(onClick = { onUbah(viewModel.idProduk) }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Ubah produk")
+                        }
+                    }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0)
+            )
+        }
+    ) { innerPadding ->
+        val detail = uiState.detail
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when {
+                uiState.isLoading && detail == null -> CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+
+                detail == null -> PesanKosong(
+                    pesan = uiState.galat ?: "Produk tidak ditemukan",
+                    teksTombol = "Coba lagi",
+                    onTombol = viewModel::muatDetail
+                )
+
+                else -> IsiDetail(detail)
+            }
+        }
+    }
+}
