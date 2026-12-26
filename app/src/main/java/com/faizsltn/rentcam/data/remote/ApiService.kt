@@ -18,6 +18,10 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
+import com.faizsltn.rentcam.data.model.DataResponse
+import com.faizsltn.rentcam.data.model.DetailProduk
+import com.faizsltn.rentcam.data.model.Produk
+import com.faizsltn.rentcam.data.model.ProdukRequest
 
 interface ApiService {
 
@@ -50,4 +54,26 @@ interface ApiService {
 
     @DELETE("kategori/{id}")
     suspend fun hapusKategori(@Path("id") id: Int): Response<MessageResponse>
+
+    // ===== Produk Alat (SRS 3.4) =====
+    @GET("produk")
+    suspend fun getProduk(
+        @Query("q") kataKunci: String?,
+        @Query("kategori") idKategori: Int?
+    ): Response<DaftarResponse<Produk>>
+
+    @GET("produk/{id}")
+    suspend fun getDetailProduk(@Path("id") id: Int): Response<DataResponse<DetailProduk>>
+
+    @POST("produk")
+    suspend fun tambahProduk(@Body body: ProdukRequest): Response<MessageResponse>
+
+    @PUT("produk/{id}")
+    suspend fun ubahProduk(
+        @Path("id") id: Int,
+        @Body body: ProdukRequest
+    ): Response<MessageResponse>
+
+    @DELETE("produk/{id}")
+    suspend fun hapusProduk(@Path("id") id: Int): Response<MessageResponse>
 }
