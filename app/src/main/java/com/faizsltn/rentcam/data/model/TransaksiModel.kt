@@ -62,3 +62,53 @@ data class DetailSewa(
     @SerializedName("harga_per_hari") val hargaPerHari: Int,
     val subtotal: Int
 )
+
+// Detail dari GET /transaksi/:id (REQ-TRX-04)
+data class DetailTransaksi(
+    @SerializedName("id_transaksi") val idTransaksi: Int,
+    @SerializedName("kode_booking") val kodeBooking: String,
+    @SerializedName("id_user") val idUser: Int,
+    @SerializedName("nama_penyewa") val namaPenyewa: String,
+    @SerializedName("email_penyewa") val emailPenyewa: String?,
+    @SerializedName("telepon_penyewa") val teleponPenyewa: String?,
+    @SerializedName("alamat_penyewa") val alamatPenyewa: String?,
+    @SerializedName("tanggal_mulai") val tanggalMulai: String,
+    @SerializedName("durasi_hari") val durasiHari: Int,
+    @SerializedName("total_harga") val totalHarga: Int,
+    @SerializedName("metode_pembayaran") val metodePembayaran: String,
+    @SerializedName("status_transaksi") val statusTransaksi: String,
+    @SerializedName("bukti_bayar_url") val buktiBayarUrl: String?,
+    @SerializedName("created_at") val createdAt: String?,
+    val detail: List<DetailSewa>
+)
+
+// Body POST /transaksi (REQ-TRX-01)
+data class ItemSewaRequest(
+    @SerializedName("id_produk") val idProduk: Int,
+    @SerializedName("jumlah_unit") val jumlahUnit: Int
+)
+
+data class TransaksiRequest(
+    @SerializedName("tanggal_mulai") val tanggalMulai: String,
+    @SerializedName("durasi_hari") val durasiHari: Int,
+    @SerializedName("metode_pembayaran") val metodePembayaran: String,
+    val items: List<ItemSewaRequest>
+)
+
+// Respons POST /transaksi: kode booking dan status awal
+data class HasilAjukan(
+    @SerializedName("id_transaksi") val idTransaksi: Int,
+    @SerializedName("kode_booking") val kodeBooking: String,
+    @SerializedName("status_transaksi") val statusTransaksi: String,
+    @SerializedName("total_harga") val totalHarga: Int
+)
+
+data class AjukanTransaksiResponse(
+    val message: String,
+    val data: HasilAjukan
+)
+
+// Body PUT /transaksi/:id/status (REQ-TRX-05)
+data class StatusRequest(
+    @SerializedName("status_transaksi") val statusTransaksi: String
+)
