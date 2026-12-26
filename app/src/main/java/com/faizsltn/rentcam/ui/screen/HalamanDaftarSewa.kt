@@ -329,3 +329,54 @@ private fun FormSewa(
         )
     }
 }
+
+// Ringkasan biaya: Σ(harga per hari × unit) × durasi (SRS Bab 6)
+@Composable
+private fun RingkasanBiaya(uiState: DaftarSewaUiState) {
+    val biayaPerHari = uiState.daftarItem.sumOf { it.hargaPerHari * it.jumlah }
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            BarisRingkasan("Jumlah alat", "${uiState.daftarItem.size} alat (${uiState.jumlahUnit} unit)")
+            BarisRingkasan("Biaya per hari", formatRupiah(biayaPerHari))
+            BarisRingkasan("Durasi", "${uiState.durasiHari} hari")
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Total biaya",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = formatRupiah(uiState.totalBiaya),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            // SRS 3.5: ketentuan jaminan KTP/KTM untuk kedua metode pembayaran
+            Text(
+                text = "Saat mengambil alat, bawa KTP/KTM asli sebagai jaminan. KTP/KTM dikembalikan saat alat dikembalikan.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
+private fun BarisRingkasan(label: String, nilai: String) {
+    Row {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(text = nilai, style = MaterialTheme.typography.bodyMedium)
+    }
+}
