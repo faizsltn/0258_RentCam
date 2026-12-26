@@ -60,3 +60,44 @@ fun HalamanProduk(
             viewModel.pesanDitampilkan()
         }
     }
+
+    // Muat ulang setiap halaman tampil lagi, misalnya setelah kembali dari Form Produk
+    LifecycleResumeEffect(Unit) {
+        viewModel.muatProduk()
+        viewModel.muatKategori()
+        onPauseOrDispose { }
+    }
+
+    Scaffold(
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            // Tombol (+) tambah produk, khusus Admin (REQ-PRD-01)
+            if (isAdmin) {
+                FloatingActionButton(
+                    onClick = onTambah,
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Tambah produk")
+                }
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            // REQ-PRD-05: cari berdasarkan nama alat atau merek
+            OutlinedTextField(
+                value = uiState.kataKunci,
+                onValueChange = viewModel::ubahKataKunci,
+                placeholder = { Text("Cari nama alat atau merek") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            )
