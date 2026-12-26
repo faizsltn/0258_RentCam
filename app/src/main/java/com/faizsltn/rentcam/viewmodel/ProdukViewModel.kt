@@ -78,3 +78,29 @@ class ProdukViewModel(
         }
         muatProduk()
     }
+
+    fun pesanDitampilkan() = _uiState.update { it.copy(pesan = null) }
+
+    // ===== Hapus (REQ-PRD-04) =====
+    fun mintaHapus(produk: Produk) = _uiState.update { it.copy(produkDihapus = produk) }
+
+    fun batalHapus() = _uiState.update { it.copy(produkDihapus = null) }
+
+    fun konfirmasiHapus() {
+        val produk = _uiState.value.produkDihapus ?: return
+        _uiState.update { it.copy(produkDihapus = null) }
+        viewModelScope.launch {
+            produkRepository.hapusProduk(produk.idProduk).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(pesan = pesan) }
+                    muatProduk()
+                    muatKategori()
+                },
+                onFailure = { e ->
+                    // Misalnya "Produk masih tercatat pada transaksi yang belum selesai"
+                    _uiState.update { it.copy(pesan = e.message) }
+                }
+            )
+        }
+    }
+}
