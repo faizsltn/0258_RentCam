@@ -24,3 +24,27 @@ data class ProdukUiState(
     val pesan: String? = null,
     val produkDihapus: Produk? = null
 )
+
+class ProdukViewModel(
+    private val produkRepository: ProdukRepository,
+    private val kategoriRepository: KategoriRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ProdukUiState())
+    val uiState: StateFlow<ProdukUiState> = _uiState.asStateFlow()
+
+    private var jobMuat: Job? = null
+
+    init {
+        muatKategori()
+        muatProduk()
+    }
+
+    // Daftar kategori untuk chip filter, beserta jumlah produknya (REQ-KAT-02)
+    fun muatKategori() {
+        viewModelScope.launch {
+            kategoriRepository.getKategori("").onSuccess { daftar ->
+                _uiState.update { it.copy(daftarKategori = daftar) }
+            }
+        }
+    }
