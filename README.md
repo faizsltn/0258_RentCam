@@ -52,17 +52,17 @@ app/src/main/java/com/faizsltn/rentcam/
 | Manajemen Data Pengguna (CRUDS) | ✅ | ⬜ |
 | Manajemen Ulasan & Rating (CRUDS) | ✅ | ⬜ |
 
-## Progres Mingguan
+## Progres Pengembangan
 Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https://github.com/faizsltn/0258_API_RentCam). Berikut linimasa pengembangan aplikasi Android berdasarkan riwayat git commit:
 
-### Minggu 3 (19 Desember 2026)
+### 19 Desember 2026 (Minggu 3)
 - **Inisialisasi Proyek Android** (`17b018c`): Pembuatan proyek Kotlin dan Jetpack Compose dengan package `com.faizsltn.rentcam`, minimum SDK 26, dan target SDK 37 sesuai SRS.
 - **Dependensi Library** (`f98b3d7`, `b0f0f34`, `5922c17`, `c35b54a`, `864a00c`, `fbfce3a`, `bfb1bc8`): Navigation Compose, Lifecycle ViewModel, Retrofit dengan Gson dan OkHttp, DataStore Preferences, serta Coil.
 - **Konfigurasi Manifest** (`71fbae6`, `0e6419c`): Izin akses internet dan koneksi HTTP ke backend lokal.
 - **Konfigurasi Android Studio** (`9e46749`, `c6be1df`, `6b33922`): Pengaturan VCS dan tampilan IDE.
 - **Dokumentasi** (`e4c8e2d`): README repositori mobile.
 
-### Minggu 4 (22 Desember 2026)
+### 22 Desember 2026 (Minggu 4)
 - **Model Autentikasi** (`98332d0`, `3fac621`, `c82a13c`, `39ca9be`, `251132d`, `66b26ef`, `847da4b`): Data class request dan response untuk login, registrasi, refresh token, dan pesan umum dari API.
 - **ApiService dan Penanganan Galat** (`3c6e3a0`, `97a5884`): Endpoint autentikasi Retrofit serta pembacaan pesan galat `{"message": "..."}` dari backend.
 - **Interceptor dan Authenticator JWT** (`bd6a038`, `ce8737c`, `5304b20`, `6dd4bee`): Penyisipan header Bearer token dan pembaruan access token otomatis saat respons 401.
@@ -74,3 +74,15 @@ Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https:/
 - **Navigasi per Role** (`04a3ced`, `cd85e5a`, `9e04bc8`, `a9d518f`, `87ac3f0`, `2eb7cd5`, `27b63e7`, `99698bb`, `248dbe3`): Destinasi navigasi, bottom navigation khusus Admin dan Penyewa, serta pengalihan otomatis ke Login saat sesi berakhir.
 - **Halaman Login dan Profil** (`546e3e6`, `1eab7a6`, `a9ee8e0`, `572dcfc`): Form login dengan validasi inline dan Snackbar, serta tombol Keluar dengan dialog konfirmasi.
 - **Izin Jaringan Lokal Android 17** (`eb7efa2`, `d3329b3`): Izin `ACCESS_LOCAL_NETWORK` agar aplikasi dapat terhubung ke backend lokal pada target SDK 37.
+
+### 25 Desember 2026 (Minggu 4)
+- **Tema Aplikasi** (`10ac1d9`, `220c1c4`, `a3fb694`, `5257963`, `1fd55f4`): Palet warna krem, hitam, dan oranye untuk mode terang dan gelap, bentuk sudut komponen, serta `RentCamTheme` berbasis Material 3.
+- **Komponen KolomInput** (`20960e8`, `5b64b23`): Kolom input dengan validasi inline, teks bantuan, dan tombol tampilkan password.
+- **Halaman Registrasi** (`c620a1a`, `03f4c6a`, `1eded53`, `e917f63`): Form registrasi Penyewa dengan validasi sesuai REQ-AUTH-01 dan dialog registrasi berhasil.
+- **Respons API dan Helper panggilApi** (`3a5c870`, `fdb823a`): Model generik `DaftarResponse` dan `DataResponse`, serta pengubah respons Retrofit menjadi `Result` dengan penanganan galat koneksi.
+- **Data dan Repository Kategori** (`4680310`, `8e64123`, `3ea28c6`, `4915240`, `ac9c06c`): Model kategori, endpoint CRUD kategori, dan `KategoriRepository`.
+- **Komponen PesanKosong dan DialogKonfirmasi** (`167bc05`, `fdfa867`): Tampilan data kosong atau gagal dimuat, serta dialog konfirmasi sebelum menghapus.
+- **KategoriViewModel** (`0124c5b`, `a51174a`, `beb4f00`, `b1f74c1`, `b22b5a2`): State halaman kategori dengan StateFlow, pencarian dengan jeda, validasi form, dan hapus kategori.
+- **Halaman Kategori** (`d7bebfa`, `dd6d217`, `a15f4cd`, `0e321d4`, `bba8709`): Daftar kategori beserta jumlah produk, pencarian, serta dialog tambah, ubah, dan hapus khusus Admin.
+- **Halaman Kelola Alat** (`11022f9`, `c239bd1`): Menu Alat Admin dengan tab Kategori dan Produk.
+- **Dokumentasi** (`bad0d2a`): Pembaruan status fitur autentikasi di README.
