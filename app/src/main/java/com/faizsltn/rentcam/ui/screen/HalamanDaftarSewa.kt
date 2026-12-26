@@ -90,3 +90,72 @@ fun HalamanDaftarSewa(
             viewModel.pesanGalatDitampilkan()
         }
     }
+
+    Scaffold(
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Text(
+                text = "Daftar Sewa",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp)
+            )
+
+            if (uiState.daftarItem.isEmpty()) {
+                PesanKosong(
+                    pesan = "Daftar Sewa masih kosong.\nPilih alat di Katalog lalu tekan \"Tambah ke Daftar Sewa\".",
+                    teksTombol = "Buka Katalog",
+                    onTombol = onBukaKatalog
+                )
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(uiState.daftarItem, key = { it.idProduk }) { item ->
+                        KartuItemSewa(
+                            item = item,
+                            onKurang = { viewModel.ubahJumlah(item.idProduk, item.jumlah - 1) },
+                            onTambah = { viewModel.ubahJumlah(item.idProduk, item.jumlah + 1) },
+                            onHapus = { viewModel.hapusAlat(item.idProduk) }
+                        )
+                    }
+                    item {
+                        FormSewa(
+                            uiState = uiState,
+                            onBukaKalender = { tampilkanKalender = true },
+                            onDurasiBerubah = viewModel::ubahDurasi,
+                            onMetodeDipilih = viewModel::pilihMetode
+                        )
+                    }
+                    item { RingkasanBiaya(uiState) }
+                    item {
+                        Button(
+                            onClick = viewModel::ajukan,
+                            enabled = !uiState.isMengajukan,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
+                        ) {
+                            if (uiState.isMengajukan) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            } else {
+                                Text("Ajukan Sewa")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
