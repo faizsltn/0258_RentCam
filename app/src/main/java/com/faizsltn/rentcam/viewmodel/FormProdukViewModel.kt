@@ -81,3 +81,13 @@ class FormProdukViewModel(
             _uiState.update { it.copy(isMemuat = false) }
         }
     }
+
+    fun pilihKategori(id: Int) = _uiState.update { it.copy(idKategori = id, errorKategori = null) }
+    fun ubahNama(v: String) = _uiState.update { it.copy(namaAlat = v, errorNama = null) }
+    fun ubahMerek(v: String) = _uiState.update { it.copy(merek = v, errorMerek = null) }
+    fun ubahSpesifikasi(v: String) = _uiState.update { it.copy(spesifikasi = v) }
+    fun ubahKelengkapan(v: String) = _uiState.update { it.copy(kelengkapan = v) }
+    fun ubahHarga(v: String) = _uiState.update { it.copy(harga = v.filter(Char::isDigit), errorHarga = null) }
+    fun ubahStok(v: String) = _uiState.update { it.copy(stok = v.filter(Char::isDigit), errorStok = null) }
+    fun ubahGambar(v: String) = _uiState.update { it.copy(gambarUrl = v, errorGambar = null) }
+    fun pesanGalatDitampilkan() = _uiState.update { it.copy(pesanGalat = null) }
