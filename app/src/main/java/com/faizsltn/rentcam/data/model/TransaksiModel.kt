@@ -32,3 +32,33 @@ object StatusTransaksi {
     // Transaksi hanya dapat dibatalkan sebelum Sedang Disewa (REQ-TRX-06)
     fun bisaDibatalkan(status: String): Boolean = status != SEDANG_DISEWA && status != SELESAI
 }
+
+object MetodePembayaran {
+    const val TRANSFER = "TRANSFER"
+    const val BAYAR_DI_TEMPAT = "BAYAR_DI_TEMPAT"
+
+    fun label(metode: String): String = if (metode == TRANSFER) "Transfer" else "Bayar di Tempat"
+}
+
+// Item riwayat dari GET /transaksi (REQ-TRX-04)
+data class Transaksi(
+    @SerializedName("id_transaksi") val idTransaksi: Int,
+    @SerializedName("kode_booking") val kodeBooking: String,
+    @SerializedName("nama_penyewa") val namaPenyewa: String,
+    @SerializedName("tanggal_mulai") val tanggalMulai: String,
+    @SerializedName("durasi_hari") val durasiHari: Int,
+    @SerializedName("total_harga") val totalHarga: Int,
+    @SerializedName("metode_pembayaran") val metodePembayaran: String,
+    @SerializedName("status_transaksi") val statusTransaksi: String,
+    @SerializedName("daftar_alat") val daftarAlat: String?
+)
+
+// Satu baris detail_sewa
+data class DetailSewa(
+    @SerializedName("id_detail") val idDetail: Int,
+    @SerializedName("id_produk") val idProduk: Int?,
+    @SerializedName("nama_alat") val namaAlat: String,
+    @SerializedName("jumlah_unit") val jumlahUnit: Int,
+    @SerializedName("harga_per_hari") val hargaPerHari: Int,
+    val subtotal: Int
+)
