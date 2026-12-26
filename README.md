@@ -46,8 +46,8 @@ app/src/main/java/com/faizsltn/rentcam/
 |---|---|---|
 | Autentikasi & Otorisasi (JWT) | ✅ | ✅ |
 | Dashboard Admin | ✅ | ⬜ |
-| Manajemen Kategori Alat (CRUDS) | ✅ | ⬜ |
-| Manajemen Produk Alat (CRUDS) | ✅ | ⬜ |
+| Manajemen Kategori Alat (CRUDS) | ✅ | ✅ |
+| Manajemen Produk Alat (CRUDS) | ✅ | ✅ |
 | Manajemen Transaksi Sewa & File Lokal (CRUDS) | ✅ | ⬜ |
 | Manajemen Data Pengguna (CRUDS) | ✅ | ⬜ |
 | Manajemen Ulasan & Rating (CRUDS) | ✅ | ⬜ |
@@ -86,3 +86,17 @@ Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https:/
 - **Halaman Kategori** (`d7bebfa`, `dd6d217`, `a15f4cd`, `0e321d4`, `bba8709`): Daftar kategori beserta jumlah produk, pencarian, serta dialog tambah, ubah, dan hapus khusus Admin.
 - **Halaman Kelola Alat** (`11022f9`, `c239bd1`): Menu Alat Admin dengan tab Kategori dan Produk.
 - **Dokumentasi** (`bad0d2a`): Pembaruan status fitur autentikasi di README.
+
+
+### 26 Desember 2026 (Minggu 4)
+- **Model Produk dan Ulasan** (`dd4fadf`, `49bb08b`, `9bf7289`, `d2491f1`): Data class katalog produk, detail alat beserta rating dan ulasan, body request produk, serta data ulasan.
+- **Endpoint dan Repository Produk** (`60ec8c8`, `55e55b7`, `5a4f91c`, `a9b666d`): Endpoint CRUD produk pada ApiService, `ProdukRepository`, dan pendaftarannya di ContainerApp.
+- **ProdukViewModel** (`f88868f`, `3183009`, `1a59202`, `cdbe578`, `f19b7c1`): State katalog dengan StateFlow, pencarian dengan jeda, filter kategori, dan hapus produk dengan konfirmasi.
+- **DetailProdukViewModel** (`0110e1c`, `7f88595`, `c38f5c4`): Pengambilan id produk dari argumen navigasi serta pemuatan detail, rating, dan ulasan alat.
+- **FormProdukViewModel** (`9833478`, `cfed109`, `2b27e3c`, `ad3d6c8`, `0c7070e`, `68164d2`): Form tambah dan ubah produk dengan validasi sesuai REQ-PRD-01, serta pendaftaran ViewModel produk di `PenyediaViewModel`.
+- **Komponen Produk** (`a3cb3d7`, `4726953`, `60b4a80`, `e1d0fcd`): Format Rupiah, gambar alat dengan ikon default, bintang rating, dan kartu produk.
+- **Halaman Produk dan Katalog** (`7a88cd5`, `b09f244`, `997d386`, `6b42df2`): Grid produk dengan pencarian dan chip filter kategori, serta menu Katalog Penyewa dengan tab Alat dan Kategori.
+- **Halaman Detail Alat** (`103992b`, `42dc0a6`, `9d11876`): Informasi harga, stok, spesifikasi, kelengkapan, rata-rata rating, dan daftar ulasan.
+- **Halaman Form Produk** (`ee2f3e6`, `22be19a`): Form tambah dan ubah produk dengan dropdown kategori dan pratinjau gambar.
+- **Navigasi Produk** (`8b7d4ce`, `71405ed`, `cd1932f`): Rute Detail Alat dan Form Produk dengan argumen `idProduk`, serta tab Produk pada menu Alat Admin.
+- **Dokumentasi** (`cf1b2cc`): Perubahan format progres README menjadi per tanggal.
