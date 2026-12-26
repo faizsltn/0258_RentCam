@@ -20,7 +20,12 @@ import com.faizsltn.rentcam.ui.components.HalamanSegera
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HalamanAlat(modifier: Modifier = Modifier) {
+fun HalamanAlat(
+    onProdukDipilih: (Int) -> Unit,
+    onTambahProduk: () -> Unit,
+    onUbahProduk: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     var tabTerpilih by rememberSaveable { mutableIntStateOf(0) }
     val daftarTab = listOf("Kategori", "Produk")
 
@@ -42,7 +47,12 @@ fun HalamanAlat(modifier: Modifier = Modifier) {
         }
         when (tabTerpilih) {
             0 -> HalamanKategori(isAdmin = true)
-            else -> HalamanSegera("Produk")
+            else -> HalamanProduk(
+                isAdmin = true,
+                onProdukDipilih = onProdukDipilih,
+                onTambah = onTambahProduk,
+                onUbah = onUbahProduk
+            )
         }
     }
 }
