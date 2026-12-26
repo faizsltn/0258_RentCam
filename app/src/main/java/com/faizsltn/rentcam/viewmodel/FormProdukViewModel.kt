@@ -91,3 +91,39 @@ class FormProdukViewModel(
     fun ubahStok(v: String) = _uiState.update { it.copy(stok = v.filter(Char::isDigit), errorStok = null) }
     fun ubahGambar(v: String) = _uiState.update { it.copy(gambarUrl = v, errorGambar = null) }
     fun pesanGalatDitampilkan() = _uiState.update { it.copy(pesanGalat = null) }
+
+    // REQ-PRD-01: kategori, nama, merek wajib; harga > 0; stok >= 0; URL gambar opsional
+    private fun validasiInput(): Boolean {
+        val s = _uiState.value
+        val harga = s.harga.toIntOrNull()
+        val stok = s.stok.toIntOrNull()
+        val errorKategori = if (s.idKategori == null) "Kategori wajib dipilih" else null
+        val errorNama = when {
+            s.namaAlat.isBlank() -> "Nama alat wajib diisi"
+            s.namaAlat.trim().length > 100 -> "Nama alat maksimal 100 karakter"
+            else -> null
+        }
+        val errorMerek = when {
+            s.merek.isBlank() -> "Merek wajib diisi"
+            s.merek.trim().length > 50 -> "Merek maksimal 50 karakter"
+            else -> null
+        }
+        val errorHarga = if (harga == null || harga <= 0) {
+            "Harga sewa per hari harus bilangan bulat lebih dari 0"
+        } else null
+        val errorStok = if (stok == null || stok < 0) "Stok harus bilangan bulat minimal 0" else null
+        val errorGambar = if (s.gambarUrl.trim().length > 255) "URL gambar maksimal 255 karakter" else null
+
+        _uiState.update {
+            it.copy(
+                errorKategori = errorKategori,
+                errorNama = errorNama,
+                errorMerek = errorMerek,
+                errorHarga = errorHarga,
+                errorStok = errorStok,
+                errorGambar = errorGambar
+            )
+        }
+        return listOf(errorKategori, errorNama, errorMerek, errorHarga, errorStok, errorGambar)
+            .all { it == null }
+    }
