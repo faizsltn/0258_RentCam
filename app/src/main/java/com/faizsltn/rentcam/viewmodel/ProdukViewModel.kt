@@ -65,3 +65,16 @@ class ProdukViewModel(
             }
         }
     }
+
+    fun ubahKataKunci(nilai: String) {
+        _uiState.update { it.copy(kataKunci = nilai) }
+        muatProduk(jeda = 400)
+    }
+
+    // Menekan chip yang sama dua kali = kembali ke "Semua"
+    fun pilihKategori(idKategori: Int?) {
+        _uiState.update {
+            it.copy(idKategoriTerpilih = if (it.idKategoriTerpilih == idKategori) null else idKategori)
+        }
+        muatProduk()
+    }
