@@ -101,3 +101,76 @@ fun HalamanProduk(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             )
+
+            // REQ-PRD-05: filter kategori, beserta jumlah produknya
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    FilterChip(
+                        selected = uiState.idKategoriTerpilih == null,
+                        onClick = { viewModel.pilihKategori(null) },
+                        label = { Text("Semua") }
+                    )
+                }
+                items(uiState.daftarKategori, key = { it.idKategori }) { kategori ->
+                    FilterChip(
+                        selected = uiState.idKategoriTerpilih == kategori.idKategori,
+                        onClick = { viewModel.pilihKategori(kategori.idKategori) },
+                        label = { Text("${kategori.namaKategori} (${kategori.jumlahProduk})") }
+                    )
+                }
+            }
+
+            when {
+                uiState.isLoading && uiState.daftarProduk.isEmpty() -> Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) { CircularProgressIndicator() }
+
+                uiState.galatMuat != null -> PesanKosong(
+                    pesan = uiState.galatMuat ?: "",
+                    teksTombol = "Coba lagi",
+                    onTombol = { viewModel.muatProduk() }
+                )
+
+                uiState.daftarProduk.isEmpty() -> PesanKosong(
+                    pesan = if (uiState.kataKunci.isBlank() && uiState.idKategoriTerpilih == null) {
+                        "Belum ada produk"
+                    } else {
+                        "Produk tidak ditemukan"
+                    }
+                )
+
+                else -> LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 88.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(uiState.daftarProduk, key = { it.idProduk }) { produk ->
+                        KartuProduk(
+                            produk = produk,
+                            isAdmin = isAdmin,
+                            onClick = { onProdukDipilih(produk.idProduk) },
+                            onUbah = { onUbah(produk.idProduk) },
+                            onHapus = { viewModel.mintaHapus(produk) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // REQ-PRD-04 dan NFR-SAFE-01: konfirmasi sebelum menghapus
+    uiState.produkDihapus?.let { produk ->
+        DialogKonfirmasi(
+            judul = "Hapus produk",
+            pesan = "Hapus produk \"${produk.namaAlat}\"? Tindakan ini tidak dapat dibatalkan.",
+            teksKonfirmasi = "Hapus",
+            onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus
+        )
+    }
+}
