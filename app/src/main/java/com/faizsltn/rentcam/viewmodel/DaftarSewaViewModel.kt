@@ -111,3 +111,46 @@ class DaftarSewaViewModel(
     fun kosongkan() {
         _uiState.value = DaftarSewaUiState()
     }
+
+    // REQ-TRX-01: tanggal mulai >= hari ini, durasi >= 1 hari
+    private fun validasi(): Boolean {
+        val s = _uiState.value
+        val errorTanggal = when {
+            s.tanggalMulai == null -> "Tanggal mulai wajib dipilih"
+            s.tanggalMulai.isBefore(LocalDate.now()) -> "Tanggal mulai tidak boleh sebelum hari ini"
+            else -> null
+        }
+        val errorDurasi = if (s.durasiHari < 1) "Durasi sewa minimal 1 hari" else null
+        _uiState.update { it.copy(errorTanggal = errorTanggal, errorDurasi = errorDurasi) }
+        return errorTanggal == null && errorDurasi == null
+    }
+
+    // REQ-TRX-01 Create: kirim Daftar Sewa sebagai satu transaksi
+    fun ajukan() {
+        val s = _uiState.value
+        if (s.isMengajukan) return
+        if (s.daftarItem.isEmpty()) {
+            _uiState.update { it.copy(pesanGalat = "Daftar sewa masih kosong") }
+            return
+        }
+        if (!validasi()) return
+        val tanggal = s.tanggalMulai ?: return
+
+        val data = TransaksiRequest(
+            tanggalMulai = tanggal.toString(), // format YYYY-MM-DD
+            durasiHari = s.durasiHari,
+            metodePembayaran = s.metode,
+            items = s.daftarItem.map { ItemSewaRequest(it.idProduk, it.jumlah) }
+        )
+        viewModelScope.launch {
+            _uiState.update { it.copy(isMengajukan = true) }
+            transaksiRepository.ajukanTransaksi(data).fold(
+                // Berhasil: Daftar Sewa dikosongkan, kode booking ditampilkan
+                onSuccess = { hasil -> _uiState.value = DaftarSewaUiState(hasil = hasil) },
+                onFailure = { e ->
+                    _uiState.update { it.copy(isMengajukan = false, pesanGalat = e.message) }
+                }
+            )
+        }
+    }
+}
