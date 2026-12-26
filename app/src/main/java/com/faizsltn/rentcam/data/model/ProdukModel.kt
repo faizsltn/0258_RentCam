@@ -1,0 +1,15 @@
+package com.faizsltn.rentcam.data.model
+
+import com.google.gson.annotations.SerializedName
+
+// Kartu katalog dari GET /produk (REQ-PRD-02)
+data class Produk(
+    @SerializedName("id_produk") val idProduk: Int,
+    @SerializedName("id_kategori") val idKategori: Int,
+    @SerializedName("nama_kategori") val namaKategori: String,
+    @SerializedName("nama_alat") val namaAlat: String,
+    val merek: String,
+    @SerializedName("harga_per_hari") val hargaPerHari: Int,
+    val stok: Int,
+    @SerializedName("gambar_url") val gambarUrl: String?
+)
