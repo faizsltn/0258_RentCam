@@ -40,3 +40,42 @@ class DetailTransaksiViewModel(
     init {
         muatDetail()
     }
+
+    // REQ-TRX-04 Read, sekaligus membaca file bukti lokal (REQ-TRX-02)
+    fun muatDetail() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, galat = null) }
+            transaksiRepository.getDetailTransaksi(idTransaksi).fold(
+                onSuccess = { detail ->
+                    val file = penyimpananBukti.cariFile(detail.kodeBooking)
+                    _uiState.update { it.copy(isLoading = false, detail = detail, fileBukti = file) }
+                },
+                onFailure = { e -> _uiState.update { it.copy(isLoading = false, galat = e.message) } }
+            )
+        }
+    }
+
+    // REQ-TRX-02 lalu REQ-TRX-03: salin ke filesDir, tampilkan, kemudian kirim ke server
+    fun unggahBukti(uri: Uri) {
+        val detail = _uiState.value.detail ?: return
+        if (_uiState.value.isMemproses) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isMemproses = true) }
+            penyimpananBukti.simpan(uri, detail.kodeBooking).fold(
+                onSuccess = { file ->
+                    // Pratinjau dibaca dari file lokal
+                    _uiState.update { it.copy(fileBukti = file) }
+                    transaksiRepository.uploadBukti(idTransaksi, file).fold(
+                        onSuccess = { pesan ->
+                            _uiState.update { it.copy(isMemproses = false, pesan = pesan) }
+                            muatDetail()
+                        },
+                        onFailure = { e ->
+                            _uiState.update { it.copy(isMemproses = false, pesan = e.message) }
+                        }
+                    )
+                },
+                onFailure = { e -> _uiState.update { it.copy(isMemproses = false, pesan = e.message) } }
+            )
+        }
+    }
