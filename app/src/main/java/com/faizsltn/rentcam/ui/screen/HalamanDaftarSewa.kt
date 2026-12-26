@@ -252,3 +252,80 @@ private fun KartuItemSewa(
         }
     }
 }
+
+// Tanggal mulai, durasi, dan metode pembayaran (REQ-TRX-01)
+@Composable
+private fun FormSewa(
+    uiState: DaftarSewaUiState,
+    onBukaKalender: () -> Unit,
+    onDurasiBerubah: (String) -> Unit,
+    onMetodeDipilih: (String) -> Unit
+) {
+    Column(modifier = Modifier.padding(top = 8.dp)) {
+        Text(
+            text = "Detail Sewa",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                value = uiState.tanggalMulai?.let { formatTanggal(it) }.orEmpty(),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Tanggal mulai") },
+                placeholder = { Text("Pilih tanggal") },
+                trailingIcon = { Icon(Icons.Filled.CalendarMonth, contentDescription = null) },
+                isError = uiState.errorTanggal != null,
+                supportingText = if (uiState.errorTanggal != null) {
+                    { Text(uiState.errorTanggal) }
+                } else null,
+                modifier = Modifier.fillMaxWidth()
+            )
+            // Lapisan transparan supaya seluruh kolom bisa ditekan untuk membuka kalender
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable(onClick = onBukaKalender)
+            )
+        }
+
+        KolomInput(
+            nilai = uiState.durasi,
+            onNilaiBerubah = onDurasiBerubah,
+            label = "Durasi sewa (hari)",
+            pesanError = uiState.errorDurasi,
+            keteranganBantuan = "Minimal 1 hari",
+            keyboardType = KeyboardType.Number,
+            imeAction = ImeAction.Done
+        )
+
+        Text(
+            text = "Metode pembayaran",
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = uiState.metode == MetodePembayaran.TRANSFER,
+                onClick = { onMetodeDipilih(MetodePembayaran.TRANSFER) },
+                label = { Text("Transfer") }
+            )
+            FilterChip(
+                selected = uiState.metode == MetodePembayaran.BAYAR_DI_TEMPAT,
+                onClick = { onMetodeDipilih(MetodePembayaran.BAYAR_DI_TEMPAT) },
+                label = { Text("Bayar di Tempat") }
+            )
+        }
+        Text(
+            text = if (uiState.metode == MetodePembayaran.TRANSFER) {
+                "Unggah foto bukti transfer di menu Transaksi setelah sewa diajukan."
+            } else {
+                "Pembayaran dilakukan di toko saat mengambil alat."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
