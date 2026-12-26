@@ -107,3 +107,92 @@ fun HalamanDetailAlat(
         }
     }
 }
+
+// REQ-PRD-02: spesifikasi, kelengkapan, rata-rata rating, dan daftar ulasan
+@Composable
+private fun IsiDetail(detail: DetailProduk) {
+    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            GambarAlat(
+                gambarUrl = detail.gambarUrl,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(240.dp)
+            )
+        }
+        item {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = detail.namaKategori,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = detail.namaAlat,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = detail.merek,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = "${formatRupiah(detail.hargaPerHari)}/hari",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (detail.stok > 0) "Stok tersedia: ${detail.stok}" else "Stok habis",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (detail.stok > 0) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    }
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BarisBintang(rating = detail.rataRataRating)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (detail.jumlahUlasan > 0) {
+                            "${detail.rataRataRating} (${detail.jumlahUlasan} ulasan)"
+                        } else {
+                            "Belum ada rating"
+                        },
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+        item { BagianTeks(judul = "Spesifikasi", isi = detail.spesifikasi) }
+        item { BagianTeks(judul = "Kelengkapan", isi = detail.kelengkapan) }
+        item {
+            Text(
+                text = "Ulasan (${detail.jumlahUlasan})",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+            )
+        }
+        if (detail.ulasan.isEmpty()) {
+            item {
+                Text(
+                    text = "Belum ada ulasan untuk alat ini",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        } else {
+            items(detail.ulasan, key = { it.idUlasan }) { ulasan ->
+                KartuUlasan(
+                    ulasan = ulasan,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
