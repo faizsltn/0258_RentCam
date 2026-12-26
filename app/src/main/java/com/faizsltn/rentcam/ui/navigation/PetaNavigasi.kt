@@ -38,6 +38,11 @@ import com.faizsltn.rentcam.viewmodel.SesiViewModel
 import com.faizsltn.rentcam.viewmodel.StatusSesi
 import com.faizsltn.rentcam.ui.screen.HalamanRegister
 import com.faizsltn.rentcam.ui.screen.HalamanAlat
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.faizsltn.rentcam.ui.screen.HalamanDetailAlat
+import com.faizsltn.rentcam.ui.screen.HalamanFormProduk
+import com.faizsltn.rentcam.ui.screen.HalamanKatalog
 
 data class MenuNavigasi(val destinasi: DestinasiNavigasi, val ikon: ImageVector)
 
@@ -104,25 +109,28 @@ fun HostNavigasiUtama(
     val menu = if (role == "ADMIN") menuAdmin else menuPenyewa
     val backStackEntry by navController.currentBackStackEntryAsState()
     val ruteAktif = backStackEntry?.destination?.route
+    val tampilkanBottomBar = ruteAktif == null || menu.any { it.destinasi.route == ruteAktif }
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                menu.forEach { item ->
-                    NavigationBarItem(
-                        selected = ruteAktif == item.destinasi.route,
-                        onClick = {
-                            navController.navigate(item.destinasi.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+            if (tampilkanBottomBar) {
+                NavigationBar {
+                    menu.forEach { item ->
+                        NavigationBarItem(
+                            selected = ruteAktif == item.destinasi.route,
+                            onClick = {
+                                navController.navigate(item.destinasi.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(item.ikon, contentDescription = item.destinasi.judul) },
-                        label = { Text(item.destinasi.judul) }
-                    )
+                            },
+                            icon = { Icon(item.ikon, contentDescription = item.destinasi.judul) },
+                            label = { Text(item.destinasi.judul) }
+                        )
+                    }
                 }
             }
         }
@@ -134,14 +142,49 @@ fun HostNavigasiUtama(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(DestinasiDashboard.route) { HalamanSegera(DestinasiDashboard.judul) }
-            composable(DestinasiAlat.route) { HalamanAlat() }
+            composable(DestinasiAlat.route) {
+                HalamanAlat(
+                    onProdukDipilih = { id -> navController.navigate("${DestinasiDetailAlat.route}/$id") },
+                    onTambahProduk = { navController.navigate(DestinasiFormProduk.route) },
+                    onUbahProduk = { id ->
+                        navController.navigate("${DestinasiFormProduk.route}?${DestinasiFormProduk.idProdukArg}=$id")
+                    }
+                )
+            }
             composable(DestinasiPengguna.route) { HalamanSegera(DestinasiPengguna.judul) }
-            composable(DestinasiKatalog.route) { HalamanSegera(DestinasiKatalog.judul) }
+            composable(DestinasiKatalog.route) {
+                HalamanKatalog(
+                    onProdukDipilih = { id -> navController.navigate("${DestinasiDetailAlat.route}/$id") }
+                )
+            }
             composable(DestinasiDaftarSewa.route) { HalamanSegera(DestinasiDaftarSewa.judul) }
             composable(DestinasiTransaksi.route) { HalamanSegera(DestinasiTransaksi.judul) }
             composable(DestinasiProfil.route) {
                 HalamanProfil(namaLengkap = namaLengkap, role = role, onLogout = onLogout)
             }
+                // REQ-PRD-02: Detail Alat (Admin dan Penyewa)
+                composable(
+                    route = DestinasiDetailAlat.routeDenganArgumen,
+                    arguments = listOf(navArgument(DestinasiDetailAlat.idProdukArg) { type = NavType.IntType })
+                ) {
+                    HalamanDetailAlat(
+                        isAdmin = role == "ADMIN",
+                        onKembali = { navController.popBackStack() },
+                        onUbah = { id ->
+                            navController.navigate("${DestinasiFormProduk.route}?${DestinasiFormProduk.idProdukArg}=$id")
+                        }
+                    )
+                }
+                // REQ-PRD-01 dan REQ-PRD-03: Form tambah/ubah produk (Admin)
+                composable(
+                    route = DestinasiFormProduk.routeDenganArgumen,
+                    arguments = listOf(navArgument(DestinasiFormProduk.idProdukArg) {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    })
+                ) {
+                    HalamanFormProduk(onKembali = { navController.popBackStack() })
+                }
         }
     }
 }
