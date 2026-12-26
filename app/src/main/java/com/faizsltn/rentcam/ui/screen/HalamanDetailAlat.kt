@@ -196,3 +196,52 @@ private fun IsiDetail(detail: DetailProduk) {
         }
     }
 }
+
+@Composable
+private fun BagianTeks(judul: String, isi: String?) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            text = judul,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = if (isi.isNullOrBlank()) "-" else isi,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+@Composable
+private fun KartuUlasan(ulasan: Ulasan, modifier: Modifier = Modifier) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = ulasan.namaLengkap,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = ulasan.createdAt?.take(10).orEmpty(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            BarisBintang(rating = ulasan.rating.toDouble(), ukuran = 14.dp)
+            if (!ulasan.komentar.isNullOrBlank()) {
+                Text(text = ulasan.komentar, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
