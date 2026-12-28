@@ -147,3 +147,31 @@ fun HalamanDetailTransaksi(
             }
         }
     }
+
+    // REQ-TRX-05: konfirmasi perubahan status oleh Admin
+    uiState.statusDikonfirmasi?.let { statusBaru ->
+        AlertDialog(
+            onDismissRequest = viewModel::batalUbahStatus,
+            title = { Text(labelAksi(statusBaru)) },
+            text = { Text(pesanKonfirmasi(statusBaru)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::konfirmasiUbahStatus) { Text("Ya, lanjutkan") }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::batalUbahStatus) { Text("Batal") }
+            }
+        )
+    }
+
+    // REQ-TRX-06: konfirmasi pembatalan
+    if (uiState.konfirmasiBatal) {
+        DialogKonfirmasi(
+            judul = "Batalkan transaksi",
+            pesan = "Batalkan transaksi ${uiState.detail?.kodeBooking.orEmpty()}? " +
+                    "Stok alat akan dikembalikan dan data transaksi dihapus.",
+            teksKonfirmasi = "Ya, batalkan",
+            onKonfirmasi = viewModel::konfirmasiBatal,
+            onBatal = viewModel::tutupKonfirmasiBatal
+        )
+    }
+}
