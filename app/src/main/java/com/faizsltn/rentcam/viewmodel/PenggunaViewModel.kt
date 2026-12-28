@@ -60,3 +60,45 @@ class PenggunaViewModel(
         }
         muatPengguna()
     }
+
+    // REQ-USR-02 Read dan REQ-USR-05 Search
+    fun muatPengguna(jeda: Long = 0) {
+        jobMuat?.cancel()
+        jobMuat = viewModelScope.launch {
+            if (jeda > 0) delay(jeda)
+            _uiState.update { it.copy(isLoading = true, galatMuat = null) }
+            val hasil = penggunaRepository.getPengguna(_uiState.value.kataKunci.trim())
+            _uiState.update { s ->
+                hasil.fold(
+                    onSuccess = { s.copy(isLoading = false, daftarPengguna = it) },
+                    onFailure = { s.copy(isLoading = false, galatMuat = it.message) }
+                )
+            }
+        }
+    }
+
+    fun ubahKataKunci(nilai: String) {
+        _uiState.update { it.copy(kataKunci = nilai) }
+        muatPengguna(jeda = 400)
+    }
+
+    fun pesanDitampilkan() = _uiState.update { it.copy(pesan = null) }
+
+    // ===== Tambah akun (REQ-USR-01) =====
+    fun bukaFormTambah() = _uiState.update { it.copy(form = FormPengguna()) }
+
+    fun tutupForm() {
+        if (_uiState.value.form?.isMenyimpan == true) return
+        _uiState.update { it.copy(form = null) }
+    }
+
+    private fun ubahForm(aksi: (FormPengguna) -> FormPengguna) =
+        _uiState.update { s -> s.copy(form = s.form?.let(aksi)) }
+
+    fun ubahNamaForm(v: String) = ubahForm { it.copy(nama = v, errorNama = null) }
+    fun ubahEmailForm(v: String) = ubahForm { it.copy(email = v, errorEmail = null, errorUmum = null) }
+    fun ubahTeleponForm(v: String) =
+        ubahForm { it.copy(telepon = v.filter(Char::isDigit).take(15), errorTelepon = null) }
+    fun ubahAlamatForm(v: String) = ubahForm { it.copy(alamat = v, errorAlamat = null) }
+    fun ubahPasswordForm(v: String) = ubahForm { it.copy(password = v, errorPassword = null) }
+    fun pilihRoleForm(role: String) = ubahForm { it.copy(role = role) }
