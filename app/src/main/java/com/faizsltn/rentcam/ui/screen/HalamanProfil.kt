@@ -190,3 +190,29 @@ private fun KepalaProfil(profil: Pengguna) {
         }
     }
 }
+
+// REQ-USR-02: data akun yang sedang login
+@Composable
+private fun InfoProfil(profil: Pengguna, onUbah: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            BarisProfil("Nama lengkap", profil.namaLengkap)
+            BarisProfil("Email", profil.email)
+            BarisProfil("No. telepon", profil.noTelepon ?: "-")
+            BarisProfil("Alamat", if (profil.alamat.isNullOrBlank()) "-" else profil.alamat)
+            BarisProfil("Status akun", if (profil.statusAkun == "AKTIF") "Aktif" else "Nonaktif")
+            profil.createdAt?.let { BarisProfil("Terdaftar sejak", formatTanggal(it)) }
+            OutlinedButton(onClick = onUbah, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Edit, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Ubah Profil")
+            }
+        }
+    }
+}
