@@ -39,11 +39,13 @@ import com.faizsltn.rentcam.ui.components.HalamanSegera
 import com.faizsltn.rentcam.ui.screen.HalamanAlat
 import com.faizsltn.rentcam.ui.screen.HalamanDaftarSewa
 import com.faizsltn.rentcam.ui.screen.HalamanDetailAlat
+import com.faizsltn.rentcam.ui.screen.HalamanDetailTransaksi
 import com.faizsltn.rentcam.ui.screen.HalamanFormProduk
 import com.faizsltn.rentcam.ui.screen.HalamanKatalog
 import com.faizsltn.rentcam.ui.screen.HalamanLogin
 import com.faizsltn.rentcam.ui.screen.HalamanProfil
 import com.faizsltn.rentcam.ui.screen.HalamanRegister
+import com.faizsltn.rentcam.ui.screen.HalamanTransaksi
 import com.faizsltn.rentcam.viewmodel.DaftarSewaViewModel
 import com.faizsltn.rentcam.viewmodel.PenyediaViewModel
 import com.faizsltn.rentcam.viewmodel.SesiViewModel
@@ -194,7 +196,15 @@ fun HostNavigasiUtama(
                     onLihatTransaksi = { bukaMenu(DestinasiTransaksi.route) }
                 )
             }
-            composable(DestinasiTransaksi.route) { HalamanSegera(DestinasiTransaksi.judul) }
+            // REQ-TRX-04: riwayat transaksi (Admin semua, Penyewa miliknya)
+            composable(DestinasiTransaksi.route) {
+                HalamanTransaksi(
+                    isAdmin = role == "ADMIN",
+                    onTransaksiDipilih = { id ->
+                        navController.navigate("${DestinasiDetailTransaksi.route}/$id")
+                    }
+                )
+            }
             composable(DestinasiProfil.route) {
                 HalamanProfil(namaLengkap = namaLengkap, role = role, onLogout = onLogout)
             }
@@ -222,6 +232,16 @@ fun HostNavigasiUtama(
                 })
             ) {
                 HalamanFormProduk(onKembali = { navController.popBackStack() })
+            }
+            // REQ-TRX-02 s.d. REQ-TRX-06: detail transaksi
+            composable(
+                route = DestinasiDetailTransaksi.routeDenganArgumen,
+                arguments = listOf(navArgument(DestinasiDetailTransaksi.idTransaksiArg) { type = NavType.IntType })
+            ) {
+                HalamanDetailTransaksi(
+                    isAdmin = role == "ADMIN",
+                    onKembali = { navController.popBackStack() }
+                )
             }
         }
     }
