@@ -147,3 +147,66 @@ fun HalamanDashboard(
         }
     }
 }
+
+@Composable
+private fun KartuRingkasan(
+    status: String,
+    jumlah: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val warna = warnaStatus(status)
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = warna.copy(alpha = 0.12f)),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "$jumlah",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = warna
+            )
+            Text(
+                text = StatusTransaksi.label(status),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "Lihat transaksi",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun KartuUnitDisewa(total: Int) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Inventory,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(40.dp)
+            )
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(text = "Unit alat sedang disewa", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = "$total unit",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
