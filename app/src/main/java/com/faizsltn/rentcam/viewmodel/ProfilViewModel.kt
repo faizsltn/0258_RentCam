@@ -25,3 +25,25 @@ data class ProfilUiState(
     val isMenyimpan: Boolean = false,
     val pesan: String? = null
 )
+
+class ProfilViewModel(
+    private val penggunaRepository: PenggunaRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ProfilUiState())
+    val uiState: StateFlow<ProfilUiState> = _uiState.asStateFlow()
+
+    init {
+        muatProfil()
+    }
+
+    // REQ-USR-02: melihat profil pribadi
+    fun muatProfil() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, galat = null) }
+            penggunaRepository.getProfil().fold(
+                onSuccess = { p -> _uiState.update { it.copy(isLoading = false, profil = p) } },
+                onFailure = { e -> _uiState.update { it.copy(isLoading = false, galat = e.message) } }
+            )
+        }
+    }
