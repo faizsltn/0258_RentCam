@@ -303,3 +303,28 @@ private fun IsiDetailTransaksi(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+
+                // Penyewa hanya bisa upload/ganti saat Menunggu Pembayaran
+                if (!isAdmin && detail.statusTransaksi == StatusTransaksi.MENUNGGU_PEMBAYARAN) {
+                    Text(
+                        text = "Format JPG atau PNG, maksimal 2 MB",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    val sudahAdaBukti = fileLokal != null || detail.buktiBayarUrl != null
+                    OutlinedButton(
+                        onClick = onPilihFoto,
+                        enabled = !uiState.isMemproses,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (uiState.isMemproses) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (sudahAdaBukti) "Ganti Bukti Transfer" else "Pilih Foto dari Galeri")
+                        }
+                    }
+                }
+            }
+        }
