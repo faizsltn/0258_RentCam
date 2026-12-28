@@ -102,3 +102,50 @@ class PenggunaViewModel(
     fun ubahAlamatForm(v: String) = ubahForm { it.copy(alamat = v, errorAlamat = null) }
     fun ubahPasswordForm(v: String) = ubahForm { it.copy(password = v, errorPassword = null) }
     fun pilihRoleForm(role: String) = ubahForm { it.copy(role = role) }
+
+    // Validasi sama dengan registrasi (REQ-AUTH-01)
+    private fun validasiForm(f: FormPengguna): FormPengguna = f.copy(
+        errorNama = when {
+            f.nama.isBlank() -> "Nama lengkap wajib diisi"
+            f.nama.trim().length > 100 -> "Nama lengkap maksimal 100 karakter"
+            else -> null
+        },
+        errorEmail = when {
+            !Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(f.email.trim()) -> "Format email tidak valid"
+            f.email.trim().length > 150 -> "Email maksimal 150 karakter"
+            else -> null
+        },
+        errorTelepon = if (!Regex("^[0-9]{10,15}$").matches(f.telepon)) {
+            "Nomor telepon harus 10-15 digit angka"
+        } else null,
+        errorAlamat = if (f.alamat.trim().length > 255) "Alamat maksimal 255 karakter" else null,
+        errorPassword = if (f.password.length < 6) "Password minimal 6 karakter" else null
+    )
+
+    fun simpanForm() {
+        val awal = _uiState.value.form ?: return
+        if (awal.isMenyimpan) return
+        val f = validasiForm(awal)
+        _uiState.update { it.copy(form = f) }
+        if (listOf(f.errorNama, f.errorEmail, f.errorTelepon, f.errorAlamat, f.errorPassword).any { it != null }) return
+
+        val data = TambahPenggunaRequest(
+            namaLengkap = f.nama.trim(),
+            email = f.email.trim().lowercase(),
+            password = f.password,
+            noTelepon = f.telepon,
+            alamat = f.alamat.trim().ifBlank { null },
+            role = f.role
+        )
+        viewModelScope.launch {
+            ubahForm { it.copy(isMenyimpan = true, errorUmum = null) }
+            penggunaRepository.tambahPengguna(data).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(form = null, pesan = pesan) }
+                    muatPengguna()
+                },
+                // Misalnya "Email sudah digunakan"
+                onFailure = { e -> ubahForm { it.copy(isMenyimpan = false, errorUmum = e.message) } }
+            )
+        }
+    }
