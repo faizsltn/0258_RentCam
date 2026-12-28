@@ -149,3 +149,44 @@ class PenggunaViewModel(
             )
         }
     }
+
+    // ===== Ubah status akun (REQ-USR-03) =====
+    fun mintaUbahStatus(p: Pengguna) = _uiState.update { it.copy(penggunaUbahStatus = p) }
+
+    fun batalUbahStatus() = _uiState.update { it.copy(penggunaUbahStatus = null) }
+
+    fun konfirmasiUbahStatus() {
+        val p = _uiState.value.penggunaUbahStatus ?: return
+        val statusBaru = if (p.statusAkun == "AKTIF") "NONAKTIF" else "AKTIF"
+        _uiState.update { it.copy(penggunaUbahStatus = null) }
+        viewModelScope.launch {
+            penggunaRepository.ubahStatusAkun(p.idUser, statusBaru).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(pesan = pesan) }
+                    muatPengguna()
+                },
+                onFailure = { e -> _uiState.update { it.copy(pesan = e.message) } }
+            )
+        }
+    }
+
+    // ===== Hapus akun (REQ-USR-04) =====
+    fun mintaHapus(p: Pengguna) = _uiState.update { it.copy(penggunaDihapus = p) }
+
+    fun batalHapus() = _uiState.update { it.copy(penggunaDihapus = null) }
+
+    fun konfirmasiHapus() {
+        val p = _uiState.value.penggunaDihapus ?: return
+        _uiState.update { it.copy(penggunaDihapus = null) }
+        viewModelScope.launch {
+            penggunaRepository.hapusPengguna(p.idUser).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(pesan = pesan) }
+                    muatPengguna()
+                },
+                // Misalnya akun pernah bertransaksi: server menyarankan dinonaktifkan
+                onFailure = { e -> _uiState.update { it.copy(pesan = e.message) } }
+            )
+        }
+    }
+}
