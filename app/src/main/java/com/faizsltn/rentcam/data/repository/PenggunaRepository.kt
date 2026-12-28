@@ -15,3 +15,19 @@ interface PenggunaRepository {
     suspend fun ubahStatusAkun(id: Int, status: String): Result<String>
     suspend fun hapusPengguna(id: Int): Result<String>
 }
+
+class JaringanPenggunaRepository(
+    private val api: ApiService,
+    private val session: SessionManager
+) : PenggunaRepository {
+
+    // REQ-USR-02: profil pribadi
+    override suspend fun getProfil(): Result<Pengguna> =
+        panggilApi { api.getProfil() }.map { it.data }
+
+    // REQ-USR-03: setelah berhasil, nama di DataStore ikut diperbarui
+    override suspend fun ubahProfil(data: ProfilRequest): Result<String> =
+        panggilApi { api.ubahProfil(data) }.map { res ->
+            session.perbaruiNama(data.namaLengkap)
+            res.message
+        }
