@@ -37,6 +37,7 @@ import com.faizsltn.rentcam.data.model.TambahPenggunaRequest
 import com.faizsltn.rentcam.data.model.UbahUlasanRequest
 import com.faizsltn.rentcam.data.model.Ulasan
 import com.faizsltn.rentcam.data.model.UlasanRequest
+import com.faizsltn.rentcam.data.model.Dashboard
 
 interface ApiService {
 
@@ -163,4 +164,8 @@ interface ApiService {
 
     @DELETE("ulasan/{id}")
     suspend fun hapusUlasan(@Path("id") id: Int): Response<MessageResponse>
+
+    // ===== Dashboard Admin (SRS 3.2) =====
+    @GET("dashboard")
+    suspend fun getDashboard(): Response<DataResponse<Dashboard>>
 }
