@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,12 +57,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.faizsltn.rentcam.data.model.DetailSewa
 import com.faizsltn.rentcam.data.model.DetailTransaksi
 import com.faizsltn.rentcam.data.model.MetodePembayaran
 import com.faizsltn.rentcam.data.model.StatusTransaksi
 import com.faizsltn.rentcam.data.remote.RetrofitClient
 import com.faizsltn.rentcam.ui.components.ChipStatus
 import com.faizsltn.rentcam.ui.components.DialogKonfirmasi
+import com.faizsltn.rentcam.ui.components.DialogUlasan
 import com.faizsltn.rentcam.ui.components.PesanKosong
 import com.faizsltn.rentcam.ui.components.formatRupiah
 import com.faizsltn.rentcam.ui.components.formatTanggal
@@ -142,7 +146,8 @@ fun HalamanDetailTransaksi(
                         )
                     },
                     onUbahStatus = viewModel::mintaUbahStatus,
-                    onBatal = viewModel::mintaBatal
+                    onBatal = viewModel::mintaBatal,
+                    onBeriUlasan = viewModel::bukaFormUlasan
                 )
             }
         }
@@ -174,6 +179,17 @@ fun HalamanDetailTransaksi(
             onBatal = viewModel::tutupKonfirmasiBatal
         )
     }
+
+    // REQ-REV-01: beri ulasan alat dari transaksi Selesai
+    uiState.formUlasan?.let { form ->
+        DialogUlasan(
+            form = form,
+            onRating = viewModel::ubahRatingUlasan,
+            onKomentar = viewModel::ubahKomentarUlasan,
+            onSimpan = viewModel::simpanUlasan,
+            onBatal = viewModel::tutupFormUlasan
+        )
+    }
 }
 
 @Composable
@@ -183,7 +199,8 @@ private fun IsiDetailTransaksi(
     isAdmin: Boolean,
     onPilihFoto: () -> Unit,
     onUbahStatus: (String) -> Unit,
-    onBatal: () -> Unit
+    onBatal: () -> Unit,
+    onBeriUlasan: (DetailSewa) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -255,6 +272,34 @@ private fun IsiDetailTransaksi(
                     }
                     Spacer(Modifier.width(8.dp))
                     Text(text = formatRupiah(item.subtotal), style = MaterialTheme.typography.bodyMedium)
+                }
+                // REQ-REV-01: Penyewa memberi ulasan setelah transaksi Selesai
+                if (!isAdmin &&
+                    detail.statusTransaksi == StatusTransaksi.SELESAI &&
+                    item.idProduk != null
+                ) {
+                    if (item.idProduk in uiState.sudahDiulas) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = "Sudah diulas",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                    } else {
+                        OutlinedButton(onClick = { onBeriUlasan(item) }) {
+                            Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Beri Ulasan")
+                        }
+                    }
                 }
             }
             HorizontalDivider()
@@ -469,6 +514,6 @@ private fun petunjukPenyewa(status: String, metode: String): String = when (stat
     StatusTransaksi.SEDANG_DISEWA ->
         "Alat sedang Anda sewa. KTP/KTM dikembalikan saat alat dikembalikan."
     StatusTransaksi.SELESAI ->
-        "Transaksi selesai. Terima kasih telah menyewa di RentCam."
+        "Transaksi selesai. Silakan beri ulasan untuk alat yang Anda sewa."
     else -> ""
 }
