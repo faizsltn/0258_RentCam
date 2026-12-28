@@ -355,3 +355,44 @@ private fun IsiDetailTransaksi(
                 }
             }
         }
+
+        // REQ-TRX-06: batal sebelum Sedang Disewa
+        if (StatusTransaksi.bisaDibatalkan(detail.statusTransaksi)) {
+            OutlinedButton(
+                onClick = onBatal,
+                enabled = !uiState.isMemproses,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Batalkan Transaksi") }
+        }
+    }
+}
+
+@Composable
+private fun KartuBagian(
+    judul: String? = null,
+    isi: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (judul != null) {
+                Text(
+                    text = judul,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            isi()
+        }
+    }
+}
