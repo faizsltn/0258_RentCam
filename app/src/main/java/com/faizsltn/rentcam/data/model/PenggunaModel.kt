@@ -31,3 +31,8 @@ data class TambahPenggunaRequest(
     val alamat: String?,
     val role: String
 )
+
+// Body PUT /users/:id/status (REQ-USR-03)
+data class StatusAkunRequest(
+    @SerializedName("status_akun") val statusAkun: String
+)
