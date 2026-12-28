@@ -47,3 +47,25 @@ class ProfilViewModel(
             )
         }
     }
+
+    fun mulaiUbah() {
+        val p = _uiState.value.profil ?: return
+        _uiState.update {
+            it.copy(
+                isMengubah = true,
+                nama = p.namaLengkap,
+                telepon = p.noTelepon.orEmpty(),
+                alamat = p.alamat.orEmpty(),
+                errorNama = null,
+                errorTelepon = null,
+                errorAlamat = null
+            )
+        }
+    }
+
+    fun batalUbah() = _uiState.update { it.copy(isMengubah = false) }
+    fun ubahNama(v: String) = _uiState.update { it.copy(nama = v, errorNama = null) }
+    fun ubahTelepon(v: String) =
+        _uiState.update { it.copy(telepon = v.filter(Char::isDigit).take(15), errorTelepon = null) }
+    fun ubahAlamat(v: String) = _uiState.update { it.copy(alamat = v, errorAlamat = null) }
+    fun pesanDitampilkan() = _uiState.update { it.copy(pesan = null) }
