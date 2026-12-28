@@ -69,3 +69,43 @@ class ProfilViewModel(
         _uiState.update { it.copy(telepon = v.filter(Char::isDigit).take(15), errorTelepon = null) }
     fun ubahAlamat(v: String) = _uiState.update { it.copy(alamat = v, errorAlamat = null) }
     fun pesanDitampilkan() = _uiState.update { it.copy(pesan = null) }
+
+    // Aturan sama dengan registrasi (REQ-AUTH-01)
+    private fun validasi(): Boolean {
+        val s = _uiState.value
+        val errorNama = when {
+            s.nama.isBlank() -> "Nama lengkap wajib diisi"
+            s.nama.trim().length > 100 -> "Nama lengkap maksimal 100 karakter"
+            else -> null
+        }
+        val errorTelepon = if (!Regex("^[0-9]{10,15}$").matches(s.telepon)) {
+            "Nomor telepon harus 10-15 digit angka"
+        } else null
+        val errorAlamat = if (s.alamat.trim().length > 255) "Alamat maksimal 255 karakter" else null
+        _uiState.update {
+            it.copy(errorNama = errorNama, errorTelepon = errorTelepon, errorAlamat = errorAlamat)
+        }
+        return errorNama == null && errorTelepon == null && errorAlamat == null
+    }
+
+    // REQ-USR-03: ubah nama, telepon, alamat
+    fun simpan() {
+        if (_uiState.value.isMenyimpan || !validasi()) return
+        val s = _uiState.value
+        val data = ProfilRequest(
+            namaLengkap = s.nama.trim(),
+            noTelepon = s.telepon.trim(),
+            alamat = s.alamat.trim().ifBlank { null }
+        )
+        viewModelScope.launch {
+            _uiState.update { it.copy(isMenyimpan = true) }
+            penggunaRepository.ubahProfil(data).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(isMenyimpan = false, isMengubah = false, pesan = pesan) }
+                    muatProfil()
+                },
+                onFailure = { e -> _uiState.update { it.copy(isMenyimpan = false, pesan = e.message) } }
+            )
+        }
+    }
+}
