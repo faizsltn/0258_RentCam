@@ -22,6 +22,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,9 +38,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.faizsltn.rentcam.ui.components.HalamanSegera
 import com.faizsltn.rentcam.ui.screen.HalamanAlat
 import com.faizsltn.rentcam.ui.screen.HalamanDaftarSewa
+import com.faizsltn.rentcam.ui.screen.HalamanDashboard
 import com.faizsltn.rentcam.ui.screen.HalamanDetailAlat
 import com.faizsltn.rentcam.ui.screen.HalamanDetailTransaksi
 import com.faizsltn.rentcam.ui.screen.HalamanFormProduk
@@ -125,6 +128,9 @@ fun HostNavigasiUtama(
     val ruteAktif = backStackEntry?.destination?.route
     val daftarSewa by daftarSewaViewModel.uiState.collectAsStateWithLifecycle()
 
+    // REQ-DSB-04: status yang dipilih dari kartu Dashboard
+    var statusDariDashboard by rememberSaveable { mutableStateOf<String?>(null) }
+
     // Bottom bar hanya tampil di halaman menu utama, disembunyikan di Detail dan Form
     val tampilkanBottomBar = ruteAktif == null || menu.any { it.destinasi.route == ruteAktif }
 
@@ -171,7 +177,16 @@ fun HostNavigasiUtama(
             startDestination = menu.first().destinasi.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(DestinasiDashboard.route) { HalamanSegera(DestinasiDashboard.judul) }
+            // SRS 3.2: Dashboard Admin
+            composable(DestinasiDashboard.route) {
+                HalamanDashboard(
+                    onStatusDipilih = { status ->
+                        statusDariDashboard = status
+                        bukaMenu(DestinasiTransaksi.route)
+                    },
+                    onProdukDipilih = { id -> navController.navigate("${DestinasiDetailAlat.route}/$id") }
+                )
+            }
             composable(DestinasiAlat.route) {
                 HalamanAlat(
                     onProdukDipilih = { id -> navController.navigate("${DestinasiDetailAlat.route}/$id") },
@@ -202,7 +217,9 @@ fun HostNavigasiUtama(
                     isAdmin = role == "ADMIN",
                     onTransaksiDipilih = { id ->
                         navController.navigate("${DestinasiDetailTransaksi.route}/$id")
-                    }
+                    },
+                    statusAwal = statusDariDashboard,
+                    onStatusAwalDipakai = { statusDariDashboard = null }
                 )
             }
             // REQ-USR-02 dan REQ-USR-03: profil pribadi
