@@ -226,3 +226,49 @@ private fun IsiDetailTransaksi(
                 )
             }
         }
+
+        // Data penyewa untuk Admin (mencocokkan KTP/KTM)
+        if (isAdmin) {
+            KartuBagian(judul = "Data Penyewa") {
+                BarisInfo("Nama", detail.namaPenyewa)
+                BarisInfo("Email", detail.emailPenyewa ?: "-")
+                BarisInfo("No. telepon", detail.teleponPenyewa ?: "-")
+                BarisInfo("Alamat", detail.alamatPenyewa ?: "-")
+            }
+        }
+
+        // REQ-TRX-04: alat, jumlah unit, dan biaya
+        KartuBagian(judul = "Alat Disewa") {
+            detail.detail.forEach { item ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = item.namaAlat,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "${item.jumlahUnit} unit × ${formatRupiah(item.hargaPerHari)} × ${detail.durasiHari} hari",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(text = formatRupiah(item.subtotal), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            HorizontalDivider()
+            Row {
+                Text(
+                    text = "Total biaya",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = formatRupiah(detail.totalHarga),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
