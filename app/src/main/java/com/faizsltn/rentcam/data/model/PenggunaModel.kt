@@ -14,3 +14,10 @@ data class Pengguna(
     @SerializedName("created_at") val createdAt: String?,
     @SerializedName("jumlah_transaksi") val jumlahTransaksi: Int = 0
 )
+
+// Body PUT /users/me (REQ-USR-03)
+data class ProfilRequest(
+    @SerializedName("nama_lengkap") val namaLengkap: String,
+    @SerializedName("no_telepon") val noTelepon: String,
+    val alamat: String?
+)
