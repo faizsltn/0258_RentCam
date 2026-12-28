@@ -31,3 +31,20 @@ class JaringanPenggunaRepository(
             session.perbaruiNama(data.namaLengkap)
             res.message
         }
+
+    // REQ-USR-02 dan REQ-USR-05 (Admin)
+    override suspend fun getPengguna(kataKunci: String): Result<List<Pengguna>> =
+        panggilApi { api.getPengguna(kataKunci.ifBlank { null }) }.map { it.data }
+
+    // REQ-USR-01 (Admin)
+    override suspend fun tambahPengguna(data: TambahPenggunaRequest): Result<String> =
+        panggilApi { api.tambahPengguna(data) }.map { it.message }
+
+    // REQ-USR-03 (Admin)
+    override suspend fun ubahStatusAkun(id: Int, status: String): Result<String> =
+        panggilApi { api.ubahStatusAkun(id, StatusAkunRequest(status)) }.map { it.message }
+
+    // REQ-USR-04 (Admin)
+    override suspend fun hapusPengguna(id: Int): Result<String> =
+        panggilApi { api.hapusPengguna(id) }.map { it.message }
+}
