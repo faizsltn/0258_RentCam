@@ -157,3 +157,36 @@ fun HalamanProfil(
         )
     }
 }
+
+@Composable
+private fun KepalaProfil(profil: Pengguna) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.AccountCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(64.dp)
+            )
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = profil.namaLengkap,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(text = profil.email, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = if (profil.role == "ADMIN") "Admin" else "Penyewa",
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+    }
+}
