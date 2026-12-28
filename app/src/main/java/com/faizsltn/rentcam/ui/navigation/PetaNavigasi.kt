@@ -43,6 +43,7 @@ import com.faizsltn.rentcam.ui.screen.HalamanDetailTransaksi
 import com.faizsltn.rentcam.ui.screen.HalamanFormProduk
 import com.faizsltn.rentcam.ui.screen.HalamanKatalog
 import com.faizsltn.rentcam.ui.screen.HalamanLogin
+import com.faizsltn.rentcam.ui.screen.HalamanPengguna
 import com.faizsltn.rentcam.ui.screen.HalamanProfil
 import com.faizsltn.rentcam.ui.screen.HalamanRegister
 import com.faizsltn.rentcam.ui.screen.HalamanTransaksi
@@ -92,7 +93,6 @@ fun RentCamApp(
 
         is StatusSesi.SudahLogin -> HostNavigasiUtama(
             role = status.role,
-            namaLengkap = status.namaLengkap,
             onLogout = sesiViewModel::logout,
             daftarSewaViewModel = daftarSewaViewModel
         )
@@ -116,7 +116,6 @@ fun HostNavigasiAuth(navController: NavHostController = rememberNavController())
 @Composable
 fun HostNavigasiUtama(
     role: String,
-    namaLengkap: String,
     onLogout: () -> Unit,
     daftarSewaViewModel: DaftarSewaViewModel,
     navController: NavHostController = rememberNavController()
@@ -182,7 +181,8 @@ fun HostNavigasiUtama(
                     }
                 )
             }
-            composable(DestinasiPengguna.route) { HalamanSegera(DestinasiPengguna.judul) }
+            // SRS 3.6: Kelola Pengguna (Admin)
+            composable(DestinasiPengguna.route) { HalamanPengguna() }
             composable(DestinasiKatalog.route) {
                 HalamanKatalog(
                     onProdukDipilih = { id -> navController.navigate("${DestinasiDetailAlat.route}/$id") }
@@ -205,8 +205,9 @@ fun HostNavigasiUtama(
                     }
                 )
             }
+            // REQ-USR-02 dan REQ-USR-03: profil pribadi
             composable(DestinasiProfil.route) {
-                HalamanProfil(namaLengkap = namaLengkap, role = role, onLogout = onLogout)
+                HalamanProfil(onLogout = onLogout)
             }
             // REQ-PRD-02: Detail Alat (Admin dan Penyewa)
             composable(
