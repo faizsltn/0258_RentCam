@@ -94,3 +94,56 @@ fun HalamanDashboard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            // REQ-DSB-01 dan REQ-DSB-04: kartu jumlah transaksi per status
+            item {
+                Text(
+                    text = "Transaksi Aktif",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    STATUS_RINGKASAN.chunked(2).forEach { baris ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            baris.forEach { status ->
+                                KartuRingkasan(
+                                    status = status,
+                                    jumlah = dashboard.ringkasanStatus[status] ?: 0,
+                                    onClick = { onStatusDipilih(status) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // REQ-DSB-02: total unit alat sedang disewa
+            item { KartuUnitDisewa(total = dashboard.totalUnitDisewa) }
+
+            // REQ-DSB-03: stok menipis atau habis
+            item {
+                Text(
+                    text = "Stok Menipis (≤ 2 unit)",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            if (dashboard.stokMenipis.isEmpty()) {
+                item {
+                    Text(
+                        text = "Semua stok alat masih aman",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                items(dashboard.stokMenipis, key = { it.idProduk }) { produk ->
+                    KartuStok(produk = produk, onClick = { onProdukDipilih(produk.idProduk) })
+                }
+            }
+        }
+    }
+}
