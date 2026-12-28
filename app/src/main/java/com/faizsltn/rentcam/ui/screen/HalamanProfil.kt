@@ -122,3 +122,38 @@ fun HalamanProfil(
                     }
                 }
             }
+
+            // REQ-AUTH-06: keluar dari akun
+            Button(
+                onClick = { tampilkanDialogKeluar = true },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Keluar")
+            }
+        }
+    }
+
+    // REQ-AUTH-06 dan NFR-SAFE-01: konfirmasi sebelum logout
+    if (tampilkanDialogKeluar) {
+        AlertDialog(
+            onDismissRequest = { tampilkanDialogKeluar = false },
+            title = { Text("Keluar") },
+            text = { Text("Apakah Anda yakin ingin keluar dari akun ini?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    tampilkanDialogKeluar = false
+                    onLogout()
+                }) { Text("Keluar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { tampilkanDialogKeluar = false }) { Text("Batal") }
+            }
+        )
+    }
+}
