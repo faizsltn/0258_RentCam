@@ -67,3 +67,72 @@ fun HalamanTransaksi(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp)
         )
+
+        // REQ-TRX-07: cari kode booking atau nama alat
+        OutlinedTextField(
+            value = uiState.kataKunci,
+            onValueChange = viewModel::ubahKataKunci,
+            placeholder = { Text("Cari kode booking atau nama alat") },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+
+        // REQ-TRX-07: filter berdasarkan status
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item {
+                FilterChip(
+                    selected = uiState.statusTerpilih == null,
+                    onClick = { viewModel.pilihStatus(null) },
+                    label = { Text("Semua") }
+                )
+            }
+            items(StatusTransaksi.semua) { status ->
+                FilterChip(
+                    selected = uiState.statusTerpilih == status,
+                    onClick = { viewModel.pilihStatus(status) },
+                    label = { Text(StatusTransaksi.label(status)) }
+                )
+            }
+        }
+
+        when {
+            uiState.isLoading && uiState.daftarTransaksi.isEmpty() -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator() }
+
+            uiState.galatMuat != null -> PesanKosong(
+                pesan = uiState.galatMuat ?: "",
+                teksTombol = "Coba lagi",
+                onTombol = { viewModel.muatTransaksi() }
+            )
+
+            uiState.daftarTransaksi.isEmpty() -> PesanKosong(
+                pesan = when {
+                    uiState.kataKunci.isNotBlank() || uiState.statusTerpilih != null -> "Transaksi tidak ditemukan"
+                    isAdmin -> "Belum ada transaksi"
+                    else -> "Belum ada transaksi.\nAjukan sewa dari menu Daftar Sewa."
+                }
+            )
+
+            else -> LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(uiState.daftarTransaksi, key = { it.idTransaksi }) { transaksi ->
+                    KartuTransaksi(
+                        transaksi = transaksi,
+                        isAdmin = isAdmin,
+                        onClick = { onTransaksiDipilih(transaksi.idTransaksi) }
+                    )
+                }
+            }
+        }
+    }
+}
