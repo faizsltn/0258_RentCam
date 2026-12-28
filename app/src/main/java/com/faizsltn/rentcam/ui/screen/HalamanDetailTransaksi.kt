@@ -409,3 +409,26 @@ private fun BarisInfo(label: String, nilai: String) {
         Text(text = nilai, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+// REQ-TRX-02: menampilkan gambar yang dibaca dari file lokal
+@Composable
+private fun GambarBuktiLokal(file: File) {
+    val context = LocalContext.current
+    val diubah = file.lastModified()
+    // Kunci cache memakai waktu ubah file supaya bukti yang diganti langsung tampil
+    val request = remember(file.path, diubah) {
+        ImageRequest.Builder(context)
+            .data(file)
+            .memoryCacheKey("${file.path}-$diubah")
+            .build()
+    }
+    AsyncImage(
+        model = request,
+        contentDescription = "Bukti transfer",
+        contentScale = ContentScale.Fit,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 360.dp)
+            .clip(RoundedCornerShape(12.dp))
+    )
+}
