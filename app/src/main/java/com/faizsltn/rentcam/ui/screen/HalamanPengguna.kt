@@ -201,3 +201,71 @@ fun HalamanPengguna(
         )
     }
 }
+
+// REQ-USR-02: nama, email, role, dan status akun
+@Composable
+private fun KartuPengguna(
+    pengguna: Pengguna,
+    isSaya: Boolean,
+    onUbahStatus: () -> Unit,
+    onHapus: () -> Unit
+) {
+    val aktif = pengguna.statusAkun == "AKTIF"
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = pengguna.namaLengkap,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(text = pengguna.email, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = pengguna.noTelepon ?: "-",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                LabelKecil(
+                    teks = if (pengguna.role == "ADMIN") "Admin" else "Penyewa",
+                    warna = if (pengguna.role == "ADMIN") Color(0xFF2F6FDB) else Color(0xFFE08A12)
+                )
+            }
+            Spacer(Modifier.size(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LabelKecil(
+                    teks = if (aktif) "Aktif" else "Nonaktif",
+                    warna = if (aktif) Color(0xFF2E7D32) else Color.Gray
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "${pengguna.jumlahTransaksi} transaksi",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                if (isSaya) {
+                    // Akun sendiri tidak bisa dinonaktifkan atau dihapus
+                    Text(
+                        text = "Akun Anda",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                } else {
+                    Switch(checked = aktif, onCheckedChange = { onUbahStatus() })
+                    IconButton(onClick = onHapus) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = "Hapus akun",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
