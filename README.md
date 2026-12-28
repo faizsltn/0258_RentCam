@@ -1,43 +1,3 @@
-# RentCam – 0258_RentCam
-
-Aplikasi mobile manajemen operasional rental alat fotografi dan videografi.
-Proyek Akhir Pengembangan Aplikasi Mobile - Semester 5 – Teknologi Informasi UMY.
-
-**Nama:** Faiz Sulthon Daud Muhammad
-
-**NIM:** 20240140258
-
-**Repositori API (Backend):** https://github.com/faizsltn/0258_API_RentCam
-
-## Teknologi
-- Kotlin dan Jetpack Compose (Material 3, tanpa XML layout)
-- Arsitektur MVVM dengan Navigation Compose dan Lifecycle ViewModel
-- Retrofit dan OkHttp (Interceptor dan Authenticator untuk JWT)
-- DataStore untuk menyimpan token
-- Coil untuk memuat gambar
-- Minimum SDK 26 (Android 8.0), target SDK 37
-
-## Struktur Proyek
-```
-app/src/main/java/com/faizsltn/rentcam/
-├── data/
-│   ├── model/        # Data class request dan response
-│   ├── remote/       # Retrofit, API service, interceptor
-│   └── repository/   # Penghubung ViewModel dengan API
-├── ui/
-│   ├── components/   # Komponen UI yang dipakai ulang
-│   ├── navigation/   # NavHost dan daftar rute
-│   ├── screen/       # Halaman aplikasi
-│   └── theme/        # Warna, tipografi, dan tema
-└── viewmodel/        # State dan logika setiap halaman
-```
-
-## Cara Menjalankan
-1. Jalankan backend terlebih dahulu sesuai panduan di repositori [0258_API_RentCam](https://github.com/faizsltn/0258_API_RentCam).
-2. Clone repositori ini dan buka dengan Android Studio:
-   ```
-   git clone https://github.com/faizsltn/0258_RentCam.git
-   ```
 3. Tunggu Gradle sync selesai, lalu jalankan aplikasi di emulator atau perangkat Android 8.0 ke atas.
 4. Pada emulator, aplikasi mengakses backend melalui alamat `http://10.0.2.2:3000/`.
 
@@ -45,12 +5,12 @@ app/src/main/java/com/faizsltn/rentcam/
 | Fitur | Backend | Android |
 |---|---|---|
 | Autentikasi & Otorisasi (JWT) | ✅ | ✅ |
-| Dashboard Admin | ✅ | ⬜ |
+| Dashboard Admin | ✅ | ✅ |
 | Manajemen Kategori Alat (CRUDS) | ✅ | ✅ |
 | Manajemen Produk Alat (CRUDS) | ✅ | ✅ |
-| Manajemen Transaksi Sewa & File Lokal (CRUDS) | ✅ | ⬜ |
-| Manajemen Data Pengguna (CRUDS) | ✅ | ⬜ |
-| Manajemen Ulasan & Rating (CRUDS) | ✅ | ⬜ |
+| Manajemen Transaksi Sewa & File Lokal (CRUDS) | ✅ | ✅ |
+| Manajemen Data Pengguna (CRUDS) | ✅ | ✅ |
+| Manajemen Ulasan & Rating (CRUDS) | ✅ | ✅ |
 
 ## Progres Pengembangan
 Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https://github.com/faizsltn/0258_API_RentCam). Berikut linimasa pengembangan aplikasi Android berdasarkan riwayat git commit:
@@ -87,7 +47,6 @@ Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https:/
 - **Halaman Kelola Alat** (`11022f9`, `c239bd1`): Menu Alat Admin dengan tab Kategori dan Produk.
 - **Dokumentasi** (`bad0d2a`): Pembaruan status fitur autentikasi di README.
 
-
 ### 26 Desember 2026 (Minggu 4)
 - **Model Produk dan Ulasan** (`dd4fadf`, `49bb08b`, `9bf7289`, `d2491f1`): Data class katalog produk, detail alat beserta rating dan ulasan, body request produk, serta data ulasan.
 - **Endpoint dan Repository Produk** (`60ec8c8`, `55e55b7`, `5a4f91c`, `a9b666d`): Endpoint CRUD produk pada ApiService, `ProdukRepository`, dan pendaftarannya di ContainerApp.
@@ -99,4 +58,29 @@ Progres pengembangan backend tercatat pada repositori [0258_API_RentCam](https:/
 - **Halaman Detail Alat** (`103992b`, `42dc0a6`, `9d11876`): Informasi harga, stok, spesifikasi, kelengkapan, rata-rata rating, dan daftar ulasan.
 - **Halaman Form Produk** (`ee2f3e6`, `22be19a`): Form tambah dan ubah produk dengan dropdown kategori dan pratinjau gambar.
 - **Navigasi Produk** (`8b7d4ce`, `71405ed`, `cd1932f`): Rute Detail Alat dan Form Produk dengan argumen `idProduk`, serta tab Produk pada menu Alat Admin.
-- **Dokumentasi** (`cf1b2cc`): Perubahan format progres README menjadi per tanggal.
+- **Dokumentasi** (`cf1b2cc`, `4da7350`): Perubahan format progres README menjadi per tanggal serta pembaruan status fitur kategori dan produk.
+- **Model dan Endpoint Transaksi** (`70fdb71`, `f567ef9`, `8e9aaa1`, `f78982b`): Konstanta status dan metode pembayaran sesuai alur Tabel 4, model transaksi dan detail sewa, serta endpoint transaksi termasuk unggah bukti multipart.
+- **Repository Transaksi dan File Lokal** (`93dc71a`, `a1366c1`, `54b36b0`): `TransaksiRepository` serta `PenyimpananBukti` untuk menyalin, membaca, dan menghapus bukti transfer di `filesDir` dengan nama `bukti_<kode_booking>` (REQ-TRX-02).
+- **ViewModel Transaksi** (`a064919`, `ad99a22`, `290138a`, `c2dd782`, `048e394`, `6a68e14`, `6c35d11`, `910d470`): Daftar Sewa dengan validasi tanggal, durasi, dan stok; riwayat transaksi dengan pencarian dan filter status; serta detail transaksi untuk unggah bukti, ubah status, dan pembatalan.
+
+### 27 Desember 2026 (Minggu 4)
+- **Format Tanggal** (`af43f31`): Fungsi penampil tanggal dalam format Indonesia.
+- **Halaman Daftar Sewa** (`5ae952f`, `1c40145`, `521ae1a`, `9d7a639`, `10cd234`, `6cc00c8`): Keranjang sewa dengan pengatur jumlah unit sesuai stok, kalender tanggal mulai, durasi, metode pembayaran, ringkasan biaya, informasi jaminan KTP/KTM, dan dialog kode booking (REQ-TRX-01).
+- **Tombol Tambah ke Daftar Sewa** (`bab3ef9`): Tombol khusus Penyewa pada halaman Detail Alat.
+
+### 28 Desember 2026 (Minggu 4)
+- **Navigasi Daftar Sewa** (`1d580d4`): Badge jumlah alat pada menu Daftar Sewa dan pengosongan Daftar Sewa otomatis saat logout.
+- **Chip Status Transaksi** (`864a766`, `e1f7dcd`): Label status berwarna untuk setiap status transaksi.
+- **Halaman Transaksi** (`15ddfa9`, `3047a11`, `2540718`, `00ad2d5`, `e796a60`): Riwayat transaksi (Penyewa miliknya, Admin seluruhnya) dengan pencarian kode booking atau nama alat dan filter status (REQ-TRX-04, REQ-TRX-07).
+- **Halaman Detail Transaksi** (`fd31c94`, `487ca3d`, `8785bf3`, `2347f3c`, `44dd0cc`, `4935811`, `0beb880`, `3b1a452`, `65b2651`, `7231c66`, `1e72403`, `989fedc`, `2cc9c05`): Rincian alat dan biaya, unggah bukti transfer melalui Photo Picker yang dibaca kembali dari file lokal, perubahan status oleh Admin dengan pengingat jaminan KTP/KTM, serta pembatalan transaksi (REQ-TRX-02 s.d. REQ-TRX-06).
+- **Data dan Repository Pengguna** (`2c659d3`, `5cfaee8`, `733e52a`, `1a948d3`, `c0ead29`, `8c21d23`, `4a0b3e1`, `65a8757`, `8ef76bf`, `806366a`): Model pengguna, endpoint profil dan kelola akun, serta `PenggunaRepository`.
+- **ViewModel Profil dan Pengguna** (`f9baa67`, `75c3eb1`, `e60b575`, `e6f2d1f`, `f8bc959`, `53839f8`, `caf3d5f`, `838abe0`, `12c228b`): Ubah profil dengan validasi, serta tambah akun, ubah status akun, hapus akun, dan pencarian pengguna oleh Admin.
+- **Halaman Profil** (`4f91e83`, `48aa7bd`, `25d952b`, `4acb111`, `9fe97c9`): Data akun yang sedang login dan form ubah nama, telepon, serta alamat (REQ-USR-02, REQ-USR-03).
+- **Halaman Kelola Pengguna** (`22ec0a9`, `2879a39`, `60534c4`, `5fce4f6`, `83e6634`): Daftar akun beserta role dan status, saklar aktif/nonaktif, hapus akun dengan konfirmasi, dan dialog tambah akun Admin atau Penyewa (REQ-USR-01 s.d. REQ-USR-05).
+
+### 29 Desember 2026 (Minggu 5)
+- **Data dan Repository Ulasan** (`0188b4b`, `2f656e2`, `ba31b7b`, `a25b4d5`, `3cbd40e`): Request tambah dan ubah ulasan, endpoint ulasan, serta `UlasanRepository`.
+- **ViewModel Ulasan** (`abafcc7`, `f70bcc6`, `f5872da`, `70a73a6`, `fa86a59`, `672f4d6`): Validasi rating dan komentar, pencarian komentar, filter jumlah bintang, ubah dan hapus ulasan, serta pengecekan alat yang sudah diulas pada transaksi.
+- **Tampilan Ulasan** (`df8a5c9`, `cf5c110`, `25cb6ea`): Dialog pilihan bintang dan komentar, pencarian dan filter ulasan di Detail Alat, serta tombol Beri Ulasan pada transaksi Selesai (REQ-REV-01 s.d. REQ-REV-05).
+- **Data dan ViewModel Dashboard** (`90f6ebf`, `585d1b5`, `83779de`, `4910f38`, `9e2deac`, `d9c0851`, `444fbb6`, `d27fefa`, `c5041b2`): Model ringkasan dashboard, `DashboardRepository`, dan `DashboardViewModel`.
+- **Halaman Dashboard** (`5b5ba97`, `f81429e`, `1982b79`, `d370b0e`, `e89ffc9`, `dab9f61`): Kartu jumlah transaksi per status yang membuka halaman Transaksi dengan filter terkait, total unit sedang disewa, dan daftar stok menipis atau habis (REQ-DSB-01 s.d. REQ-DSB-04).
