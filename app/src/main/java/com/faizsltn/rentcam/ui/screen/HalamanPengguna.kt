@@ -151,3 +151,53 @@ fun HalamanPengguna(
             }
         }
     }
+
+    uiState.form?.let { form ->
+        DialogFormPengguna(
+            form = form,
+            onNama = viewModel::ubahNamaForm,
+            onEmail = viewModel::ubahEmailForm,
+            onTelepon = viewModel::ubahTeleponForm,
+            onAlamat = viewModel::ubahAlamatForm,
+            onPassword = viewModel::ubahPasswordForm,
+            onRole = viewModel::pilihRoleForm,
+            onSimpan = viewModel::simpanForm,
+            onBatal = viewModel::tutupForm
+        )
+    }
+
+    // REQ-USR-03: konfirmasi ubah status akun
+    uiState.penggunaUbahStatus?.let { p ->
+        val nonaktifkan = p.statusAkun == "AKTIF"
+        AlertDialog(
+            onDismissRequest = viewModel::batalUbahStatus,
+            title = { Text(if (nonaktifkan) "Nonaktifkan akun" else "Aktifkan akun") },
+            text = {
+                Text(
+                    if (nonaktifkan) {
+                        "Akun \"${p.namaLengkap}\" tidak akan bisa login dan langsung keluar dari semua perangkat."
+                    } else {
+                        "Akun \"${p.namaLengkap}\" akan dapat login kembali."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = viewModel::konfirmasiUbahStatus) {
+                    Text(if (nonaktifkan) "Nonaktifkan" else "Aktifkan")
+                }
+            },
+            dismissButton = { TextButton(onClick = viewModel::batalUbahStatus) { Text("Batal") } }
+        )
+    }
+
+    // REQ-USR-04 dan NFR-SAFE-01: konfirmasi hapus
+    uiState.penggunaDihapus?.let { p ->
+        DialogKonfirmasi(
+            judul = "Hapus akun",
+            pesan = "Hapus akun \"${p.namaLengkap}\"? Tindakan ini tidak dapat dibatalkan.",
+            teksKonfirmasi = "Hapus",
+            onKonfirmasi = viewModel::konfirmasiHapus,
+            onBatal = viewModel::batalHapus
+        )
+    }
+}
