@@ -272,3 +272,34 @@ private fun IsiDetailTransaksi(
                 )
             }
         }
+
+        // REQ-TRX-02, REQ-TRX-03, REQ-TRX-05: bukti transfer
+        if (detail.metodePembayaran == MetodePembayaran.TRANSFER) {
+            KartuBagian(judul = "Bukti Transfer") {
+                val fileLokal = uiState.fileBukti
+                when {
+                    // Penyewa: dibaca dari filesDir (bukti_<kode_booking>)
+                    fileLokal != null -> {
+                        GambarBuktiLokal(fileLokal)
+                        Text(
+                            text = "Tersimpan di perangkat: ${fileLokal.name}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    // Admin: dibaca dari server lewat bukti_bayar_url
+                    detail.buktiBayarUrl != null -> AsyncImage(
+                        model = RetrofitClient.urlLengkap(detail.buktiBayarUrl),
+                        contentDescription = "Bukti transfer",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 360.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
+                    else -> Text(
+                        text = "Belum ada bukti transfer",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
