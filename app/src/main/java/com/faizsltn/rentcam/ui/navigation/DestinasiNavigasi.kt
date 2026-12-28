@@ -69,3 +69,11 @@ object DestinasiFormProduk : DestinasiNavigasi {
     const val idProdukArg = "idProduk"
     val routeDenganArgumen = "$route?$idProdukArg={$idProdukArg}"
 }
+
+// ===== Transaksi =====
+object DestinasiDetailTransaksi : DestinasiNavigasi {
+    override val route = "detail_transaksi"
+    override val judul = "Detail Transaksi"
+    const val idTransaksiArg = "idTransaksi"
+    val routeDenganArgumen = "$route/{$idTransaksiArg}"
+}
