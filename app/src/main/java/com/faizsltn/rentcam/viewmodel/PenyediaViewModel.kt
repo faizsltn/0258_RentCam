@@ -59,5 +59,14 @@ object PenyediaViewModel {
                 aplikasiRentCam().container.penyimpananBukti
             )
         }
+        initializer {
+            ProfilViewModel(aplikasiRentCam().container.penggunaRepository)
+        }
+        initializer {
+            PenggunaViewModel(
+                aplikasiRentCam().container.penggunaRepository,
+                aplikasiRentCam().container.sessionManager
+            )
+        }
     }
 }
