@@ -70,3 +70,46 @@ class UlasanViewModel(
         }
         muatUlasan()
     }
+
+    // REQ-REV-02 Read dan REQ-REV-05 Search & Filter
+    fun muatUlasan(jeda: Long = 0) {
+        jobMuat?.cancel()
+        jobMuat = viewModelScope.launch {
+            if (jeda > 0) delay(jeda)
+            _uiState.update { it.copy(isLoading = true, galat = null) }
+            val s = _uiState.value
+            val hasil = ulasanRepository.getUlasanProduk(idProduk, s.kataKunci.trim(), s.ratingTerpilih)
+            _uiState.update { state ->
+                hasil.fold(
+                    onSuccess = { state.copy(isLoading = false, daftarUlasan = it) },
+                    onFailure = { state.copy(isLoading = false, galat = it.message) }
+                )
+            }
+        }
+    }
+
+    fun ubahKataKunci(nilai: String) {
+        _uiState.update { it.copy(kataKunci = nilai) }
+        muatUlasan(jeda = 400)
+    }
+
+    // Menekan chip yang sama dua kali = kembali ke "Semua"
+    fun pilihRating(rating: Int?) {
+        _uiState.update { it.copy(ratingTerpilih = if (it.ratingTerpilih == rating) null else rating) }
+        muatUlasan()
+    }
+
+    fun pesanDitampilkan() = _uiState.update { it.copy(pesan = null) }
+
+    // ===== Ubah ulasan milik sendiri (REQ-REV-03) =====
+    fun mintaUbah(ulasan: Ulasan, namaAlat: String) = _uiState.update {
+        it.copy(
+            form = FormUlasan(
+                idUlasan = ulasan.idUlasan,
+                idProduk = idProduk,
+                namaAlat = namaAlat,
+                rating = ulasan.rating,
+                komentar = ulasan.komentar.orEmpty()
+            )
+        )
+    }
