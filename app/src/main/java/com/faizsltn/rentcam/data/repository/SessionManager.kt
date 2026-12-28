@@ -27,6 +27,7 @@ class SessionManager(private val context: Context) {
     val refreshToken: Flow<String?> = context.dataStore.data.map { it[REFRESH_TOKEN] }
     val role: Flow<String?> = context.dataStore.data.map { it[ROLE] }
     val namaLengkap: Flow<String?> = context.dataStore.data.map { it[NAMA_LENGKAP] }
+    val idUser: Flow<Int?> = context.dataStore.data.map { it[ID_USER] }
 
     // Dipanggil setelah login berhasil
     suspend fun simpanSesi(login: LoginResponse) {
@@ -42,6 +43,11 @@ class SessionManager(private val context: Context) {
     // Dipanggil setelah access token diperbarui dengan refresh token
     suspend fun perbaruiAccessToken(token: String) {
         context.dataStore.edit { it[ACCESS_TOKEN] = token }
+    }
+
+    // Dipanggil setelah profil diubah supaya nama di aplikasi ikut berubah
+    suspend fun perbaruiNama(nama: String) {
+        context.dataStore.edit { it[NAMA_LENGKAP] = nama }
     }
 
     suspend fun ambilAccessToken(): String? = accessToken.first()
