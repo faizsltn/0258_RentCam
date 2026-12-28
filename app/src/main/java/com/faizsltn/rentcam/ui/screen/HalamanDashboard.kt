@@ -210,3 +210,51 @@ private fun KartuUnitDisewa(total: Int) {
         }
     }
 }
+
+@Composable
+private fun KartuStok(produk: StokMenipis, onClick: () -> Unit) {
+    val habis = produk.keterangan == "HABIS"
+    val warna = if (habis) MaterialTheme.colorScheme.error else Color(0xFFE08A12)
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = produk.namaAlat,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "${produk.merek} · ${produk.namaKategori}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "Stok ${produk.stok}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Surface(
+                    color = warna.copy(alpha = 0.15f),
+                    contentColor = warna,
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(
+                        text = if (habis) "Habis" else "Menipis",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                    )
+                }
+            }
+        }
+    }
+}
