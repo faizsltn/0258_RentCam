@@ -21,3 +21,13 @@ data class ProfilRequest(
     @SerializedName("no_telepon") val noTelepon: String,
     val alamat: String?
 )
+
+// Body POST /users (REQ-USR-01)
+data class TambahPenggunaRequest(
+    @SerializedName("nama_lengkap") val namaLengkap: String,
+    val email: String,
+    val password: String,
+    @SerializedName("no_telepon") val noTelepon: String,
+    val alamat: String?,
+    val role: String
+)
