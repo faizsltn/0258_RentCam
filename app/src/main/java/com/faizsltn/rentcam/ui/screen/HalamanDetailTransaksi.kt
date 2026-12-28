@@ -396,3 +396,16 @@ private fun KartuBagian(
         }
     }
 }
+
+@Composable
+private fun BarisInfo(label: String, nilai: String) {
+    Row {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Text(text = nilai, style = MaterialTheme.typography.bodyMedium)
+    }
+}
