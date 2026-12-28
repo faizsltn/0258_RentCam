@@ -34,6 +34,9 @@ import com.faizsltn.rentcam.data.model.Pengguna
 import com.faizsltn.rentcam.data.model.ProfilRequest
 import com.faizsltn.rentcam.data.model.StatusAkunRequest
 import com.faizsltn.rentcam.data.model.TambahPenggunaRequest
+import com.faizsltn.rentcam.data.model.UbahUlasanRequest
+import com.faizsltn.rentcam.data.model.Ulasan
+import com.faizsltn.rentcam.data.model.UlasanRequest
 
 interface ApiService {
 
@@ -140,4 +143,24 @@ interface ApiService {
 
     @DELETE("users/{id}")
     suspend fun hapusPengguna(@Path("id") id: Int): Response<MessageResponse>
+
+    // ===== Ulasan & Rating (SRS 3.7) =====
+    @GET("produk/{id}/ulasan")
+    suspend fun getUlasanProduk(
+        @Path("id") idProduk: Int,
+        @Query("q") kataKunci: String?,
+        @Query("rating") rating: Int?
+    ): Response<DaftarResponse<Ulasan>>
+
+    @POST("ulasan")
+    suspend fun tambahUlasan(@Body body: UlasanRequest): Response<MessageResponse>
+
+    @PUT("ulasan/{id}")
+    suspend fun ubahUlasan(
+        @Path("id") id: Int,
+        @Body body: UbahUlasanRequest
+    ): Response<MessageResponse>
+
+    @DELETE("ulasan/{id}")
+    suspend fun hapusUlasan(@Path("id") id: Int): Response<MessageResponse>
 }
