@@ -216,3 +216,85 @@ private fun InfoProfil(profil: Pengguna, onUbah: () -> Unit) {
         }
     }
 }
+
+// REQ-USR-03: ubah nama, telepon, dan alamat (email tidak bisa diubah)
+@Composable
+private fun FormProfil(
+    uiState: ProfilUiState,
+    email: String,
+    onNama: (String) -> Unit,
+    onTelepon: (String) -> Unit,
+    onAlamat: (String) -> Unit,
+    onSimpan: () -> Unit,
+    onBatal: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            KolomInput(
+                nilai = uiState.nama,
+                onNilaiBerubah = onNama,
+                label = "Nama lengkap",
+                pesanError = uiState.errorNama
+            )
+            KolomInput(
+                nilai = uiState.telepon,
+                onNilaiBerubah = onTelepon,
+                label = "No. telepon",
+                pesanError = uiState.errorTelepon,
+                keteranganBantuan = "10-15 digit angka",
+                keyboardType = KeyboardType.Phone
+            )
+            KolomInput(
+                nilai = uiState.alamat,
+                onNilaiBerubah = onAlamat,
+                label = "Alamat (opsional)",
+                pesanError = uiState.errorAlamat,
+                minLines = 2
+            )
+            Text(
+                text = "Email ($email) tidak dapat diubah",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.size(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onBatal,
+                    enabled = !uiState.isMenyimpan,
+                    modifier = Modifier.weight(1f)
+                ) { Text("Batal") }
+                Button(
+                    onClick = onSimpan,
+                    enabled = !uiState.isMenyimpan,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (uiState.isMenyimpan) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text("Simpan")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarisProfil(label: String, nilai: String) {
+    Row {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Text(text = nilai, style = MaterialTheme.typography.bodyMedium)
+    }
+}
