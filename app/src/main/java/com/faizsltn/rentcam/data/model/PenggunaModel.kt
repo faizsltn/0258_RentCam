@@ -1,0 +1,16 @@
+package com.faizsltn.rentcam.data.model
+
+import com.google.gson.annotations.SerializedName
+
+// Data akun dari GET /users dan GET /users/me (SRS 3.6)
+data class Pengguna(
+    @SerializedName("id_user") val idUser: Int,
+    @SerializedName("nama_lengkap") val namaLengkap: String,
+    val email: String,
+    @SerializedName("no_telepon") val noTelepon: String?,
+    val alamat: String?,
+    val role: String,
+    @SerializedName("status_akun") val statusAkun: String,
+    @SerializedName("created_at") val createdAt: String?,
+    @SerializedName("jumlah_transaksi") val jumlahTransaksi: Int = 0
+)
