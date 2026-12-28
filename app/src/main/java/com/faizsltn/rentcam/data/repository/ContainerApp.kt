@@ -14,6 +14,7 @@ interface ContainerApp {
     val penyimpananBukti: PenyimpananBukti
     val penggunaRepository: PenggunaRepository
     val ulasanRepository: UlasanRepository
+    val dashboardRepository: DashboardRepository
 }
 
 class DefaultContainerApp(context: Context) : ContainerApp {
@@ -49,6 +50,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val ulasanRepository: UlasanRepository by lazy {
         JaringanUlasanRepository(retrofitService)
+    }
+
+    override val dashboardRepository: DashboardRepository by lazy {
+        JaringanDashboardRepository(retrofitService)
     }
 }
 
