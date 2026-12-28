@@ -432,3 +432,26 @@ private fun GambarBuktiLokal(file: File) {
             .clip(RoundedCornerShape(12.dp))
     )
 }
+
+private fun labelAksi(status: String): String = when (status) {
+    StatusTransaksi.SIAP_DIAMBIL -> "Setujui Bukti Transfer"
+    StatusTransaksi.MENUNGGU_PEMBAYARAN -> "Tolak Bukti Transfer"
+    StatusTransaksi.SEDANG_DISEWA -> "Serahkan Alat"
+    StatusTransaksi.SELESAI -> "Terima Pengembalian Alat"
+    else -> StatusTransaksi.label(status)
+}
+
+// SRS Bab 6: ketentuan jaminan KTP/KTM saat serah terima dan pengembalian
+private fun pesanKonfirmasi(status: String): String = when (status) {
+    StatusTransaksi.SIAP_DIAMBIL ->
+        "Bukti transfer sesuai. Status akan berubah menjadi Siap Diambil."
+    StatusTransaksi.MENUNGGU_PEMBAYARAN ->
+        "Bukti transfer tidak sesuai. Status kembali ke Menunggu Pembayaran agar penyewa mengunggah ulang."
+    StatusTransaksi.SEDANG_DISEWA ->
+        "Pastikan KTP/KTM fisik sudah dicocokkan dengan profil penyewa dan ditahan sebagai jaminan, " +
+                "serta pembayaran sudah diterima untuk metode Bayar di Tempat. Status akan berubah menjadi Sedang Disewa."
+    StatusTransaksi.SELESAI ->
+        "Pastikan kelengkapan alat sudah diperiksa dan KTP/KTM sudah dikembalikan. " +
+                "Status akan berubah menjadi Selesai dan stok alat bertambah kembali."
+    else -> "Ubah status transaksi?"
+}
