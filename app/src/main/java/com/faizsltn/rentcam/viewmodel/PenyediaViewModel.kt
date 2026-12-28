@@ -56,7 +56,8 @@ object PenyediaViewModel {
             DetailTransaksiViewModel(
                 this.createSavedStateHandle(),
                 aplikasiRentCam().container.transaksiRepository,
-                aplikasiRentCam().container.penyimpananBukti
+                aplikasiRentCam().container.penyimpananBukti,
+                aplikasiRentCam().container.ulasanRepository
             )
         }
         initializer {
@@ -65,6 +66,13 @@ object PenyediaViewModel {
         initializer {
             PenggunaViewModel(
                 aplikasiRentCam().container.penggunaRepository,
+                aplikasiRentCam().container.sessionManager
+            )
+        }
+        initializer {
+            UlasanViewModel(
+                this.createSavedStateHandle(),
+                aplikasiRentCam().container.ulasanRepository,
                 aplikasiRentCam().container.sessionManager
             )
         }
