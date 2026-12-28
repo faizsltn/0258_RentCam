@@ -20,15 +20,15 @@ Proyek Akhir Pengembangan Aplikasi Mobile - Semester 5 – Teknologi Informasi U
 ## Struktur Proyek
 app/src/main/java/com/faizsltn/rentcam/
 ├── data/
-│ ├── model/ # Data class request dan response
-│ ├── remote/ # Retrofit, API service, interceptor
-│ └── repository/ # Penghubung ViewModel dengan API
+│   ├── model/        # Data class request dan response
+│   ├── remote/       # Retrofit, API service, interceptor
+│   └── repository/   # Penghubung ViewModel dengan API
 ├── ui/
-│ ├── components/ # Komponen UI yang dipakai ulang
-│ ├── navigation/ # NavHost dan daftar rute
-│ ├── screen/ # Halaman aplikasi
-│ └── theme/ # Warna, tipografi, dan tema
-└── viewmodel/ # State dan logika setiap halaman
+│   ├── components/   # Komponen UI yang dipakai ulang
+│   ├── navigation/   # NavHost dan daftar rute
+│   ├── screen/       # Halaman aplikasi
+│   └── theme/        # Warna, tipografi, dan tema
+└── viewmodel/        # State dan logika setiap halaman
 
 ## Cara Menjalankan
 1. Jalankan backend terlebih dahulu sesuai panduan di repositori [0258_API_RentCam](https://github.com/faizsltn/0258_API_RentCam).
