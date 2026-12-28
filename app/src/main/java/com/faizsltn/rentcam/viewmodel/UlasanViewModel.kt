@@ -34,3 +34,39 @@ fun FormUlasan.divalidasi(): FormUlasan = copy(
     errorRating = if (rating !in 1..5) "Pilih rating 1 sampai 5 bintang" else null,
     errorKomentar = if (komentar.trim().length > 500) "Komentar maksimal 500 karakter" else null
 )
+
+val FormUlasan.valid: Boolean get() = errorRating == null && errorKomentar == null
+
+data class UlasanUiState(
+    val daftarUlasan: List<Ulasan> = emptyList(),
+    val kataKunci: String = "",
+    val ratingTerpilih: Int? = null,
+    val idSaya: Int? = null,
+    val isLoading: Boolean = false,
+    val galat: String? = null,
+    val pesan: String? = null,
+    val form: FormUlasan? = null,
+    val ulasanDihapus: Ulasan? = null,
+    val versiData: Int = 0 // naik setiap ulasan berubah, supaya rata-rata rating dimuat ulang
+)
+
+class UlasanViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val ulasanRepository: UlasanRepository,
+    sessionManager: SessionManager
+) : ViewModel() {
+
+    val idProduk: Int = checkNotNull(savedStateHandle[ARG_ID_PRODUK])
+
+    private val _uiState = MutableStateFlow(UlasanUiState())
+    val uiState: StateFlow<UlasanUiState> = _uiState.asStateFlow()
+
+    private var jobMuat: Job? = null
+
+    init {
+        // Untuk menentukan ulasan mana yang milik pengguna yang sedang login
+        viewModelScope.launch {
+            sessionManager.idUser.collect { id -> _uiState.update { it.copy(idSaya = id) } }
+        }
+        muatUlasan()
+    }
