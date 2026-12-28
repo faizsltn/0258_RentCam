@@ -269,3 +269,100 @@ private fun KartuPengguna(
         }
     }
 }
+
+@Composable
+private fun LabelKecil(teks: String, warna: Color) {
+    Surface(
+        color = warna.copy(alpha = 0.15f),
+        contentColor = warna,
+        shape = RoundedCornerShape(50)
+    ) {
+        Text(
+            text = teks,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+    }
+}
+
+// REQ-USR-01: form tambah akun Admin atau Penyewa
+@Composable
+private fun DialogFormPengguna(
+    form: FormPengguna,
+    onNama: (String) -> Unit,
+    onEmail: (String) -> Unit,
+    onTelepon: (String) -> Unit,
+    onAlamat: (String) -> Unit,
+    onPassword: (String) -> Unit,
+    onRole: (String) -> Unit,
+    onSimpan: () -> Unit,
+    onBatal: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!form.isMenyimpan) onBatal() },
+        title = { Text("Tambah akun") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                KolomInput(nilai = form.nama, onNilaiBerubah = onNama, label = "Nama lengkap", pesanError = form.errorNama)
+                KolomInput(
+                    nilai = form.email,
+                    onNilaiBerubah = onEmail,
+                    label = "Email",
+                    pesanError = form.errorEmail,
+                    keyboardType = KeyboardType.Email
+                )
+                KolomInput(
+                    nilai = form.telepon,
+                    onNilaiBerubah = onTelepon,
+                    label = "No. telepon",
+                    pesanError = form.errorTelepon,
+                    keyboardType = KeyboardType.Phone
+                )
+                KolomInput(
+                    nilai = form.alamat,
+                    onNilaiBerubah = onAlamat,
+                    label = "Alamat (opsional)",
+                    pesanError = form.errorAlamat
+                )
+                KolomInput(
+                    nilai = form.password,
+                    onNilaiBerubah = onPassword,
+                    label = "Password",
+                    pesanError = form.errorPassword,
+                    keteranganBantuan = "Minimal 6 karakter",
+                    isPassword = true,
+                    imeAction = ImeAction.Done
+                )
+                Text(text = "Role", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = form.role == "PENYEWA",
+                        onClick = { onRole("PENYEWA") },
+                        label = { Text("Penyewa") }
+                    )
+                    FilterChip(
+                        selected = form.role == "ADMIN",
+                        onClick = { onRole("ADMIN") },
+                        label = { Text("Admin") }
+                    )
+                }
+                form.errorUmum?.let {
+                    Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onSimpan, enabled = !form.isMenyimpan) {
+                if (form.isMenyimpan) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Simpan")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onBatal, enabled = !form.isMenyimpan) { Text("Batal") }
+        }
+    )
+}
