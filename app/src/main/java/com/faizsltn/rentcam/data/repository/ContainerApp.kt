@@ -12,6 +12,7 @@ interface ContainerApp {
     val produkRepository: ProdukRepository
     val transaksiRepository: TransaksiRepository
     val penyimpananBukti: PenyimpananBukti
+    val penggunaRepository: PenggunaRepository
 }
 
 class DefaultContainerApp(context: Context) : ContainerApp {
@@ -40,6 +41,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
     }
 
     override val penyimpananBukti: PenyimpananBukti by lazy { PenyimpananBukti(context) }
+
+    override val penggunaRepository: PenggunaRepository by lazy {
+        JaringanPenggunaRepository(retrofitService, sessionManager)
+    }
 }
 
 class AplikasiRentCam : Application() {
