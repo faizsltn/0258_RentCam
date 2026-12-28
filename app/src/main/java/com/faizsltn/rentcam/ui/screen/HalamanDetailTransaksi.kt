@@ -455,3 +455,20 @@ private fun pesanKonfirmasi(status: String): String = when (status) {
                 "Status akan berubah menjadi Selesai dan stok alat bertambah kembali."
     else -> "Ubah status transaksi?"
 }
+
+private fun petunjukPenyewa(status: String, metode: String): String = when (status) {
+    StatusTransaksi.MENUNGGU_PEMBAYARAN ->
+        "Unggah foto bukti transfer agar pembayaran dapat diverifikasi Admin."
+    StatusTransaksi.MENUNGGU_VERIFIKASI ->
+        "Bukti transfer sedang diperiksa Admin."
+    StatusTransaksi.SIAP_DIAMBIL -> if (metode == MetodePembayaran.BAYAR_DI_TEMPAT) {
+        "Datang ke toko, tunjukkan kode booking, lakukan pembayaran, dan bawa KTP/KTM asli sebagai jaminan."
+    } else {
+        "Datang ke toko, tunjukkan kode booking, dan bawa KTP/KTM asli sebagai jaminan."
+    }
+    StatusTransaksi.SEDANG_DISEWA ->
+        "Alat sedang Anda sewa. KTP/KTM dikembalikan saat alat dikembalikan."
+    StatusTransaksi.SELESAI ->
+        "Transaksi selesai. Terima kasih telah menyewa di RentCam."
+    else -> ""
+}
