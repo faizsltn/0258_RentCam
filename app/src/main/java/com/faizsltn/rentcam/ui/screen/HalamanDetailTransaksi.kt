@@ -328,3 +328,30 @@ private fun IsiDetailTransaksi(
                 }
             }
         }
+
+        // REQ-TRX-05: aksi perubahan status oleh Admin sesuai Tabel 4
+        if (isAdmin) {
+            val pilihan = StatusTransaksi.statusBerikutnya(detail.statusTransaksi)
+            if (pilihan.isNotEmpty()) {
+                KartuBagian(judul = "Ubah Status") {
+                    pilihan.forEach { status ->
+                        if (status == StatusTransaksi.MENUNGGU_PEMBAYARAN) {
+                            OutlinedButton(
+                                onClick = { onUbahStatus(status) },
+                                enabled = !uiState.isMemproses,
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(labelAksi(status)) }
+                        } else {
+                            Button(
+                                onClick = { onUbahStatus(status) },
+                                enabled = !uiState.isMemproses,
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text(labelAksi(status)) }
+                        }
+                    }
+                }
+            }
+        }
