@@ -30,3 +30,12 @@ fun ChipStatus(status: String, modifier: Modifier = Modifier) {
         )
     }
 }
+
+fun warnaStatus(status: String): Color = when (status) {
+    StatusTransaksi.MENUNGGU_PEMBAYARAN -> Color(0xFFE08A12) // oranye
+    StatusTransaksi.MENUNGGU_VERIFIKASI -> Color(0xFF2F6FDB) // biru
+    StatusTransaksi.SIAP_DIAMBIL -> Color(0xFF7B5CD6)        // ungu
+    StatusTransaksi.SEDANG_DISEWA -> Color(0xFF0F8B8D)       // hijau kebiruan
+    StatusTransaksi.SELESAI -> Color(0xFF2E7D32)             // hijau
+    else -> Color.Gray
+}
