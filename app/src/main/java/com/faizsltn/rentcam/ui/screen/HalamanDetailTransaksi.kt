@@ -86,3 +86,64 @@ fun HalamanDetailTransaksi(
     ) { uri ->
         if (uri != null) viewModel.unggahBukti(uri)
     }
+
+    LaunchedEffect(uiState.pesan) {
+        uiState.pesan?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.pesanDitampilkan()
+        }
+    }
+
+    // Setelah dibatalkan, kembali ke daftar transaksi
+    LaunchedEffect(uiState.dibatalkan) {
+        if (uiState.dibatalkan) onKembali()
+    }
+
+    Scaffold(
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Detail Transaksi") },
+                navigationIcon = {
+                    IconButton(onClick = onKembali) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                    }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0)
+            )
+        }
+    ) { innerPadding ->
+        val detail = uiState.detail
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when {
+                uiState.isLoading && detail == null -> CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+
+                detail == null -> PesanKosong(
+                    pesan = uiState.galat ?: "Transaksi tidak ditemukan",
+                    teksTombol = "Coba lagi",
+                    onTombol = viewModel::muatDetail
+                )
+
+                else -> IsiDetailTransaksi(
+                    detail = detail,
+                    uiState = uiState,
+                    isAdmin = isAdmin,
+                    onPilihFoto = {
+                        pemilihFoto.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    onUbahStatus = viewModel::mintaUbahStatus,
+                    onBatal = viewModel::mintaBatal
+                )
+            }
+        }
+    }
