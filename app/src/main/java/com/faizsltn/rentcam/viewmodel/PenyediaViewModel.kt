@@ -76,5 +76,8 @@ object PenyediaViewModel {
                 aplikasiRentCam().container.sessionManager
             )
         }
+        initializer {
+            DashboardViewModel(aplikasiRentCam().container.dashboardRepository)
+        }
     }
 }
