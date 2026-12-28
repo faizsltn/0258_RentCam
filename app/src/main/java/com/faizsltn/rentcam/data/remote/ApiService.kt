@@ -30,6 +30,10 @@ import com.faizsltn.rentcam.data.model.TransaksiRequest
 import okhttp3.MultipartBody
 import retrofit2.http.Multipart
 import retrofit2.http.Part
+import com.faizsltn.rentcam.data.model.Pengguna
+import com.faizsltn.rentcam.data.model.ProfilRequest
+import com.faizsltn.rentcam.data.model.StatusAkunRequest
+import com.faizsltn.rentcam.data.model.TambahPenggunaRequest
 
 interface ApiService {
 
@@ -114,4 +118,26 @@ interface ApiService {
 
     @DELETE("transaksi/{id}")
     suspend fun batalTransaksi(@Path("id") id: Int): Response<MessageResponse>
+
+    // ===== Pengguna (SRS 3.6) =====
+    @GET("users/me")
+    suspend fun getProfil(): Response<DataResponse<Pengguna>>
+
+    @PUT("users/me")
+    suspend fun ubahProfil(@Body body: ProfilRequest): Response<MessageResponse>
+
+    @GET("users")
+    suspend fun getPengguna(@Query("q") kataKunci: String?): Response<DaftarResponse<Pengguna>>
+
+    @POST("users")
+    suspend fun tambahPengguna(@Body body: TambahPenggunaRequest): Response<MessageResponse>
+
+    @PUT("users/{id}/status")
+    suspend fun ubahStatusAkun(
+        @Path("id") id: Int,
+        @Body body: StatusAkunRequest
+    ): Response<MessageResponse>
+
+    @DELETE("users/{id}")
+    suspend fun hapusPengguna(@Path("id") id: Int): Response<MessageResponse>
 }
