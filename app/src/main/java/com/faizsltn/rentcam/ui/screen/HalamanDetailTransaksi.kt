@@ -175,3 +175,54 @@ fun HalamanDetailTransaksi(
         )
     }
 }
+
+@Composable
+private fun IsiDetailTransaksi(
+    detail: DetailTransaksi,
+    uiState: DetailTransaksiUiState,
+    isAdmin: Boolean,
+    onPilihFoto: () -> Unit,
+    onUbahStatus: (String) -> Unit,
+    onBatal: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Ringkasan transaksi
+        KartuBagian {
+            Text(text = "Kode booking", style = MaterialTheme.typography.labelMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = detail.kodeBooking,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.weight(1f)
+                )
+                ChipStatus(status = detail.statusTransaksi)
+            }
+            BarisInfo("Tanggal mulai", formatTanggal(detail.tanggalMulai))
+            BarisInfo("Durasi", "${detail.durasiHari} hari")
+            BarisInfo("Metode pembayaran", MetodePembayaran.label(detail.metodePembayaran))
+            detail.createdAt?.let { BarisInfo("Diajukan", formatTanggal(it)) }
+        }
+
+        // Petunjuk untuk Penyewa sesuai status
+        if (!isAdmin) {
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = petunjukPenyewa(detail.statusTransaksi, detail.metodePembayaran),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        }
