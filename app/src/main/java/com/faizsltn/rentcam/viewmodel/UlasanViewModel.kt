@@ -113,3 +113,63 @@ class UlasanViewModel(
             )
         )
     }
+
+    fun ubahRatingForm(rating: Int) =
+        _uiState.update { s -> s.copy(form = s.form?.copy(rating = rating, errorRating = null)) }
+
+    fun ubahKomentarForm(nilai: String) =
+        _uiState.update { s -> s.copy(form = s.form?.copy(komentar = nilai, errorKomentar = null)) }
+
+    fun tutupForm() {
+        if (_uiState.value.form?.isMenyimpan == true) return
+        _uiState.update { it.copy(form = null) }
+    }
+
+    fun simpanForm() {
+        val awal = _uiState.value.form ?: return
+        if (awal.isMenyimpan) return
+        val f = awal.divalidasi()
+        _uiState.update { it.copy(form = f) }
+        val idUlasan = f.idUlasan ?: return
+        if (!f.valid) return
+
+        viewModelScope.launch {
+            _uiState.update { s -> s.copy(form = s.form?.copy(isMenyimpan = true, errorUmum = null)) }
+            ulasanRepository.ubahUlasan(
+                idUlasan,
+                UbahUlasanRequest(f.rating, f.komentar.trim().ifBlank { null })
+            ).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(form = null, pesan = pesan, versiData = it.versiData + 1) }
+                    muatUlasan()
+                },
+                onFailure = { e ->
+                    _uiState.update { s -> s.copy(form = s.form?.copy(isMenyimpan = false, errorUmum = e.message)) }
+                }
+            )
+        }
+    }
+
+    // ===== Hapus ulasan (REQ-REV-04) =====
+    fun mintaHapus(ulasan: Ulasan) = _uiState.update { it.copy(ulasanDihapus = ulasan) }
+
+    fun batalHapus() = _uiState.update { it.copy(ulasanDihapus = null) }
+
+    fun konfirmasiHapus() {
+        val ulasan = _uiState.value.ulasanDihapus ?: return
+        _uiState.update { it.copy(ulasanDihapus = null) }
+        viewModelScope.launch {
+            ulasanRepository.hapusUlasan(ulasan.idUlasan).fold(
+                onSuccess = { pesan ->
+                    _uiState.update { it.copy(pesan = pesan, versiData = it.versiData + 1) }
+                    muatUlasan()
+                },
+                onFailure = { e -> _uiState.update { it.copy(pesan = e.message) } }
+            )
+        }
+    }
+
+    companion object {
+        const val ARG_ID_PRODUK = "idProduk"
+    }
+}
