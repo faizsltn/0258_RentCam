@@ -43,15 +43,26 @@ import com.faizsltn.rentcam.ui.components.formatRupiah
 import com.faizsltn.rentcam.ui.components.formatTanggal
 import com.faizsltn.rentcam.viewmodel.PenyediaViewModel
 import com.faizsltn.rentcam.viewmodel.TransaksiViewModel
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun HalamanTransaksi(
     isAdmin: Boolean,
     onTransaksiDipilih: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    statusAwal: String? = null,
+    onStatusAwalDipakai: () -> Unit = {},
     viewModel: TransaksiViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // REQ-DSB-04: dibuka dari kartu Dashboard dengan filter status
+    LaunchedEffect(statusAwal) {
+        if (statusAwal != null) {
+            viewModel.aturStatus(statusAwal)
+            onStatusAwalDipakai()
+        }
+    }
 
     // Muat ulang setiap kembali ke halaman ini (status bisa berubah)
     LifecycleResumeEffect(Unit) {
