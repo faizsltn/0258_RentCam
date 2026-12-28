@@ -18,6 +18,7 @@ Proyek Akhir Pengembangan Aplikasi Mobile - Semester 5 – Teknologi Informasi U
 - Minimum SDK 26 (Android 8.0), target SDK 37
 
 ## Struktur Proyek
+```
 app/src/main/java/com/faizsltn/rentcam/
 ├── data/
 │   ├── model/        # Data class request dan response
@@ -29,7 +30,7 @@ app/src/main/java/com/faizsltn/rentcam/
 │   ├── screen/       # Halaman aplikasi
 │   └── theme/        # Warna, tipografi, dan tema
 └── viewmodel/        # State dan logika setiap halaman
-
+```
 ## Cara Menjalankan
 1. Jalankan backend terlebih dahulu sesuai panduan di repositori [0258_API_RentCam](https://github.com/faizsltn/0258_API_RentCam).
 2. Clone repositori ini dan buka dengan Android Studio:
