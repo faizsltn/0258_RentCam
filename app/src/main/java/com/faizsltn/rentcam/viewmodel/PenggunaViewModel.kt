@@ -108,6 +108,7 @@ class PenggunaViewModel(
         errorNama = when {
             f.nama.isBlank() -> "Nama lengkap wajib diisi"
             f.nama.trim().length > 100 -> "Nama lengkap maksimal 100 karakter"
+            !Regex("^[\\p{L} .']+$").matches(f.nama.trim()) -> "Nama lengkap hanya boleh berisi huruf" // TAMBAHAN
             else -> null
         },
         errorEmail = when {
