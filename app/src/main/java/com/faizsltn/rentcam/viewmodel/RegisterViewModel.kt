@@ -45,6 +45,7 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
         val errorNama = when {
             s.namaLengkap.isBlank() -> "Nama lengkap wajib diisi"
             s.namaLengkap.trim().length > 100 -> "Nama lengkap maksimal 100 karakter"
+            !Regex("^[\\p{L} .']+$").matches(s.namaLengkap.trim()) -> "Nama lengkap hanya boleh berisi huruf" // TAMBAHAN
             else -> null
         }
         val errorEmail = when {
