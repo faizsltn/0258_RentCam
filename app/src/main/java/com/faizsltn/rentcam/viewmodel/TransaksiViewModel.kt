@@ -63,7 +63,7 @@ class TransaksiViewModel(
         muatTransaksi()
     }
 
-    // Dipakai Dashboard nanti: buka Transaksi langsung dengan filter status
+    // Dipakai Dashboard (REQ-DSB-04): buka Transaksi langsung dengan filter status
     fun aturStatus(status: String?) {
         if (_uiState.value.statusTerpilih == status) return
         _uiState.update { it.copy(statusTerpilih = status) }
