@@ -76,6 +76,7 @@ class ProfilViewModel(
         val errorNama = when {
             s.nama.isBlank() -> "Nama lengkap wajib diisi"
             s.nama.trim().length > 100 -> "Nama lengkap maksimal 100 karakter"
+            !Regex("^[\\p{L} .']+$").matches(s.nama.trim()) -> "Nama lengkap hanya boleh berisi huruf" // TAMBAHAN
             else -> null
         }
         val errorTelepon = if (!Regex("^[0-9]{10,15}$").matches(s.telepon)) {
