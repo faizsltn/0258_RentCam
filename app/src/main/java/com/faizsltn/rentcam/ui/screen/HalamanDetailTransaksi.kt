@@ -65,6 +65,7 @@ import com.faizsltn.rentcam.data.remote.RetrofitClient
 import com.faizsltn.rentcam.ui.components.ChipStatus
 import com.faizsltn.rentcam.ui.components.DialogKonfirmasi
 import com.faizsltn.rentcam.ui.components.DialogUlasan
+import com.faizsltn.rentcam.ui.components.InfoRekening
 import com.faizsltn.rentcam.ui.components.PesanKosong
 import com.faizsltn.rentcam.ui.components.formatRupiah
 import com.faizsltn.rentcam.ui.components.formatTanggal
@@ -321,6 +322,10 @@ private fun IsiDetailTransaksi(
         // REQ-TRX-02, REQ-TRX-03, REQ-TRX-05: bukti transfer
         if (detail.metodePembayaran == MetodePembayaran.TRANSFER) {
             KartuBagian(judul = "Bukti Transfer") {
+                // Info rekening tujuan transfer, khusus Penyewa saat Menunggu Pembayaran
+                if (!isAdmin && detail.statusTransaksi == StatusTransaksi.MENUNGGU_PEMBAYARAN) {
+                    InfoRekening(kodeBooking = detail.kodeBooking, totalHarga = detail.totalHarga)
+                }
                 val fileLokal = uiState.fileBukti
                 when {
                     // Penyewa: dibaca dari filesDir (bukti_<kode_booking>)
