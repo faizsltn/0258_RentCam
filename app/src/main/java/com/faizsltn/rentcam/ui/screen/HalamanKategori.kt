@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.faizsltn.rentcam.data.model.Kategori
@@ -62,6 +63,12 @@ fun HalamanKategori(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Muat ulang setiap halaman tampil lagi, supaya jumlah produk per kategori selalu terbaru
+    LifecycleResumeEffect(Unit) {
+        viewModel.muatKategori()
+        onPauseOrDispose { }
+    }
 
     LaunchedEffect(uiState.pesan) {
         uiState.pesan?.let {
