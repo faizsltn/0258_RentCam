@@ -1,6 +1,5 @@
 package com.faizsltn.rentcam.ui.screen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,17 +11,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -212,7 +211,8 @@ fun HalamanFormProduk(
     }
 }
 
-// Pilihan kategori dalam bentuk dropdown (REQ-PRD-01)
+// Pilihan kategori dalam bentuk dropdown Material 3 (REQ-PRD-01)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PilihKategori(
     daftar: List<Kategori>,
@@ -223,28 +223,38 @@ private fun PilihKategori(
     var terbuka by remember { mutableStateOf(false) }
     val namaTerpilih = daftar.firstOrNull { it.idKategori == idTerpilih }?.namaKategori.orEmpty()
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    ExposedDropdownMenuBox(
+        expanded = terbuka,
+        onExpandedChange = { terbuka = it },
+        modifier = Modifier.fillMaxWidth()
+    ) {
         OutlinedTextField(
             value = namaTerpilih,
             onValueChange = {},
             readOnly = true,
             label = { Text("Kategori") },
             placeholder = { Text("Pilih kategori") },
-            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = terbuka) },
             isError = pesanError != null,
             supportingText = if (pesanError != null) {
                 { Text(pesanError) }
             } else null,
-            keyboardOptions = KeyboardOptions.Default,
-            modifier = Modifier.fillMaxWidth()
-        )
-        // Lapisan transparan supaya seluruh kolom bisa ditekan untuk membuka pilihan
-        Box(
             modifier = Modifier
-                .matchParentSize()
-                .clickable { terbuka = true }
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                .fillMaxWidth()
         )
-        DropdownMenu(expanded = terbuka, onDismissRequest = { terbuka = false }) {
+        ExposedDropdownMenu(
+            expanded = terbuka,
+            onDismissRequest = { terbuka = false }
+        ) {
+            // Kalau daftar kategori gagal dimuat atau masih kosong
+            if (daftar.isEmpty()) {
+                DropdownMenuItem(
+                    text = { Text("Kategori belum tersedia") },
+                    onClick = { terbuka = false },
+                    enabled = false
+                )
+            }
             daftar.forEach { kategori ->
                 DropdownMenuItem(
                     text = { Text(kategori.namaKategori) },
